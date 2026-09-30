@@ -334,9 +334,9 @@
           "source": "scripts/match.decay",
           "script": "Match",
           "properties": {
-            "player": "prefabs/player.prefab.json",
-            "powerup": "prefabs/powerup.prefab.json",
-            "title": "prefabs/title.prefab.json"
+            "player": "prefabs/player.prefab",
+            "powerup": "prefabs/powerup.prefab",
+            "title": "prefabs/title.prefab"
           }
         }
       }
