@@ -1,10 +1,11 @@
 [package]
 name = "scorchball"
 description = "A couch football game for two to four pads, and the harness that plays it"
-version.workspace = true
-edition.workspace = true
-rust-version.workspace = true
-license.workspace = true
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/sindri-games/scorchball"
 publish = false
 
 # No game code. The game is its scene, its prefabs and its Decay, a project
@@ -13,10 +14,38 @@ publish = false
 [lib]
 path = "src/lib.rs"
 
+# The engine at the commit in .sindri-engine. Change both together:
+# python3 tools/pin_engine.py <commit>
 [dependencies]
-sindri-core = { path = "../../crates/sindri-core" }
-sindri-platform = { path = "../../crates/sindri-platform", default-features = false }
-sindri-runtime = { path = "../../crates/sindri-runtime" }
+sindri-core = { git = "https://github.com/vardirhq/sindri-engine", rev = "0dfee8dbd0165a58babf9c5b10c217c531f7f080" }
+sindri-platform = { git = "https://github.com/vardirhq/sindri-engine", rev = "0dfee8dbd0165a58babf9c5b10c217c531f7f080", default-features = false }
+sindri-runtime = { git = "https://github.com/vardirhq/sindri-engine", rev = "0dfee8dbd0165a58babf9c5b10c217c531f7f080" }
 
-[lints]
-workspace = true
+[workspace]
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+
+# As in the engine: tests simulate many frames, so dependencies are optimised.
+[profile.test.package."*"]
+opt-level = 2
+debug = false
+
+[profile.test]
+opt-level = 1
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+[profile.dev]
+debug = "line-tables-only"
