@@ -17,7 +17,21 @@ the three settings on the title screen or use these shortcuts.
 
 Rooftop, Sunset Bay, Inferno, Frost Lake and Temple all have the same
 dimensions. Each player can pick a different look in the local lobby.
-All ten strikers play by the same rules. Rematches keep the picks.
+Striker abilities apply automatically to humans and bots. Rematches keep
+the picks. Check the title screen or the cards in the local lobby.
+
+| Striker | Ability |
+| --- | --- |
+| Jet | Sprints 10% faster. |
+| Ace | Adds four speed units to shots below a quarter charge. |
+| Bolt | Reaches full charge 22% sooner. |
+| Orbit | Shots lose speed more slowly with 14% less drag. |
+| Rex | Adds twelve speed units at 95% charge or higher. |
+| Bloom | Reaches 0.24 units farther for loose balls. |
+| Fang | Reaches 0.16 units farther to steal from an opponent. |
+| Pixel | Accelerates, turns and stops more quickly. |
+| Nova | Moves 12% faster with the ball. |
+| Echo | Gains 32% speed on the first hard rebound of a shot. |
 
 **Chaos** changes one rule every six seconds. Watch the countdown for
 Turbo Run (faster players), Super Bounce (less ball friction and livelier
@@ -44,7 +58,7 @@ between matches. A rematch after the final starts a new series.
 
 - **Local multiplayer** — press A or Start on each pad to join. Odd slots
   defend the blue goal on the left. Even slots defend red on the right.
-  Use D-pad up or down to change looks and Y to ready up. A countdown starts
+  Use D-pad up or down to change strikers and Y to ready up. A countdown starts
   when two are ready. Select adds a bot in the lobby. B returns to the menu.
 - **Play vs Bot** — click or tap the button, press Enter or press X on a pad.
   You play Blue. On a keyboard use WASD or arrows to move, left Shift to

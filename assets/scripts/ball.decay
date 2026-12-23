@@ -26,6 +26,8 @@ script Ball {
     var velocity: Vec2 = Vec2(0.0, 0.0);
     var holder: Entity = null;
     var holder_right: bool = true;
+    // A kick keeps its own striker effect even if the shooter disconnects.
+    var shot_skin: number = -1.0;
     var kicker: Entity = null;
     var kicked_ago: number = 1.0;
     var fire_left: number = 0.0;
@@ -83,6 +85,7 @@ script Ball {
         if slot % 2.0 == 1.0 { Stats.blue_kicks += 1.0; }
         else { Stats.red_kicks += 1.0; }
         this.owner = 0.0;
+        this.shot_skin = Player.on(this.holder).skin;
         this.velocity = velocity;
         this.steal_lock = Timer(0.0);
         this.kicker = this.holder;
@@ -107,6 +110,7 @@ script Ball {
     }
 
     on FirePicked(team) {
+        this.shot_skin = -1.0;
         this.fire_left = this.fire_time;
         this.fire_team = team;
         this.holder = null;
@@ -151,7 +155,15 @@ script Ball {
             let distance = offset.length;
             // The one who just kicked it does not take it straight back.
             let fresh = player == this.kicker && this.kicked_ago < 0.3;
-            if distance < this.reach * scale && player != this.holder && !fresh && this.steal_lock.done && Player.on(player).ready && !carrying(player) {
+            var radius = this.reach;
+            let skin = Player.on(player).skin;
+            if this.fire_left <= 0.0 {
+                if skin == BLOOM && this.holder == null { radius += 0.24; }
+                if skin == FANG && this.holder != null && World.exists(this.holder) && team(this.holder) != team(player) {
+                    radius += 0.16;
+                }
+            }
+            if distance < radius * scale && player != this.holder && !fresh && this.steal_lock.done && Player.on(player).ready && !carrying(player) {
                 if this.fire_left > 0.0 {
                     bounce(player, offset, distance);
                 } else {
@@ -160,6 +172,7 @@ script Ball {
                         if team(player) == 1.0 { Stats.blue_steals += 1.0; }
                         else { Stats.red_steals += 1.0; }
                     }
+                    this.shot_skin = -1.0;
                     this.holder = player;
                     this.steal_lock = Timer(0.23);
                     this.aftertouch_slot = 0.0;
@@ -197,6 +210,7 @@ script Ball {
         this.owner = 0.0;
         this.velocity.x += Game.wind * dt;
         var drag = this.friction;
+        if this.shot_skin == ORBIT { drag *= 0.86; }
         if Cup.rule == BOUNCE { drag *= 0.22; }
         this.velocity *= max(0.0, 1.0 - drag * dt);
         let step = this.velocity * dt;
@@ -248,11 +262,20 @@ script Ball {
             this.transform.position.y = clamp(y, -6.42, 6.42);
             if Cup.rule == BOUNCE { this.velocity.y = -this.velocity.y; }
             else { this.velocity.y *= -0.9; }
+            bank_bonus();
             if abs(this.velocity.y) > 3.0 {
                 Audio.play("audio/hit.wav", 0.35);
                 Effects.burst(this.entity);
             }
             this.aftertouch_slot = 0.0;
+        }
+    }
+
+    fn bank_bonus() {
+        if this.shot_skin == ECHO && this.velocity.length > 3.0 {
+            this.shot_skin = -1.0;
+            this.velocity *= 1.32;
+            Effects.burst(this.entity);
         }
     }
 
@@ -275,6 +298,7 @@ script Ball {
             this.transform.position.x = 0.02 - this.goal_line;
             this.velocity.x = abs(this.velocity.x) * bounce;
         }
+        bank_bonus();
         // Glancing shots keep some vertical motion, so posts create useful
         // rebounds instead of reflecting every miss straight backwards.
         if !post && speed < 3.0 { return; }
@@ -285,6 +309,7 @@ script Ball {
     }
 
     fn reset() {
+        this.shot_skin = -1.0;
         this.steal_lock = Timer(0.0);
         World.set_active(this.meter, false);
         World.set_active(this.fill, false);

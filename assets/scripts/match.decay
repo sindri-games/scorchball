@@ -5,6 +5,7 @@
 // The phase is on the board for everyone, as `Game.phase`. The title screen
 // chooses local or bot play without owning gameplay.
 script Match {
+    var cards_visible: bool = false;
     var shown_mode: number = -1.0;
     @export let player: Prefab;
     @export let powerup: Prefab;
@@ -88,6 +89,7 @@ script Match {
     fn update(dt: number) {
         if this.last_aspect != Viewport.aspect { frame(); }
         party_display();
+        lobby_cards();
         portrait();
         World.set_active(World.find("Cover"), !Game.menu_done);
         World.set_active(World.find("Curtain"), !Game.menu_done);
@@ -203,7 +205,7 @@ script Match {
         } else if result {
             Ui.set_text(this.hint, "Y  /  R    REMATCH          A  /  TAP  /  ENTER    MENU");
         } else if this.phase == Phase.Lobby {
-            Ui.set_text(this.hint, "A   JOIN     D-PAD   SKIN     Y   READY     SELECT   BOT     B / TAP   BACK");
+            Ui.set_text(this.hint, "A   JOIN     D-PAD   PICK     Y   READY     SELECT   BOT     B / TAP   BACK");
         } else if Party.choice == SERIES && show_count {
             Ui.set_text(this.hint, "MATCH " + (round_index() + 1.0) + "     /     " + mode_tip());
         } else if Cup.rule > 0.0 {
@@ -306,6 +308,26 @@ script Match {
         }
     }
 
+    // Reserve two rows per side so four players can compare picks at once.
+    fn lobby_cards() {
+        let picking = this.phase == Phase.Lobby && Game.menu_done && !Game.solo;
+        if !picking && !this.cards_visible { return; }
+        this.cards_visible = picking;
+        for i in 1..5 {
+            World.set_active(World.find("Card" + i), false);
+        }
+        if !picking { return; }
+        for player in World.with_tag("player") {
+            let pick = Player.on(player);
+            let slot = pick.slot;
+            if slot <= 4.0 {
+                let card = World.find("Card" + slot);
+                World.set_active(card, true);
+                Ui.set_text(World.find("Pick" + slot), "P" + slot + "    " + striker_label(pick.skin));
+            }
+        }
+    }
+
     fn party_display() {
         if this.shown_mode != Party.mode {
             this.shown_mode = Party.mode;
@@ -374,7 +396,7 @@ script Match {
             for player in World.with_tag("player") { World.despawn(player); }
             Game.solo = true;
             place(1.0, false, Cup.pick);
-            place(12.0, true, (Cup.pick + Cup.venue + 1.0) % 10.0);
+            place(12.0, true, (Cup.pick + Cup.venue + 1.0) % STRIKERS);
         }
         if Game.solo { return; }
         if !Game.menu_done && !Gamepad.just_pressed(0.0, "south") && !Gamepad.just_pressed(0.0, "start")
@@ -389,7 +411,7 @@ script Match {
                 for player in World.with_tag("player") {
                     if World.property_number(player, "slot", 0.0) == slot { present = true; }
                 }
-                if !present { place(slot, false, (Cup.pick + slot - 1.0) % 10.0); }
+                if !present { place(slot, false, (Cup.pick + slot - 1.0) % STRIKERS); }
             }
         }
         if this.phase == Phase.Lobby && Gamepad.just_pressed(0.0, "select") {
@@ -404,7 +426,7 @@ script Match {
                 if slot == 12.0 { bot_red = true; }
             }
             if !bot_red && (red <= blue || bot_blue) {
-                place(12.0, true, (Cup.pick + Cup.venue + 1.0) % 10.0);
+                place(12.0, true, (Cup.pick + Cup.venue + 1.0) % STRIKERS);
             } else if !bot_blue {
                 place(11.0, true, Cup.pick);
             }

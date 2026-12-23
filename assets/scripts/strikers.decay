@@ -1,0 +1,18 @@
+// Indices follow the sprite sheet, title previews and saved lobby picks.
+shared const STRIKERS: number = 10.0;
+shared const JET: number = 0.0;
+shared const ACE: number = 1.0;
+shared const BOLT: number = 2.0;
+shared const ORBIT: number = 3.0;
+shared const REX: number = 4.0;
+shared const BLOOM: number = 5.0;
+shared const FANG: number = 6.0;
+shared const PIXEL: number = 7.0;
+shared const NOVA: number = 8.0;
+shared const ECHO: number = 9.0;
+
+shared fn striker_label(skin: number) -> String {
+    let names = ["JET", "ACE", "BOLT", "ORBIT", "REX", "BLOOM", "FANG", "PIXEL", "NOVA", "ECHO"];
+    let perks = ["FASTER SPRINT", "HARDER TAPS", "QUICK CHARGE", "LONG SHOTS", "FULL POWER", "WIDER PICKUP", "LONGER STEAL", "SHARP TURNS", "FAST DRIBBLE", "POWER BANK"];
+    return names[skin] + "   /   " + perks[skin];
+}
