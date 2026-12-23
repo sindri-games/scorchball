@@ -1,210 +1,146 @@
-# Scorchball
+<p align="center">
+  <a href="https://sindri-games.github.io/scorchball/"><img src="assets/art/title.png" alt="Scorchball — play in your browser" width="100%"></a>
+</p>
 
-First to three wins. Choose from five arenas and ten strikers. Play against
-a bot or bring two to four pads for a couch match on a single screen.
-Scorchball started as a Unity game and is Sindri’s local multiplayer showcase.
+<h1 align="center">Scorchball</h1>
 
-## Match setup
+<p align="center">
+  <strong>Arcade football for one couch, four controllers and a very loud crowd.</strong><br>
+  First to three wins. Steal the ball, bank it off the boards or set up a teammate.
+</p>
 
-Play immediately for a Classic rooftop match. To customize the game, tap
-the three settings on the title screen or use these shortcuts.
+<p align="center">
+  <a href="https://sindri-games.github.io/scorchball/"><strong>▶ Play in your browser</strong></a>
+  &nbsp; · &nbsp; <a href="#kickoff">Controls</a>
+  &nbsp; · &nbsp; <a href="#match-modes">Modes</a>
+  &nbsp; · &nbsp; <a href="#meet-the-strikers">Strikers</a>
+  &nbsp; · &nbsp; <a href="#development">Development</a>
+</p>
 
-| Choice | Gamepad | Keyboard |
+<p align="center">
+  <img src="docs/assist.gif" width="720" alt="Four players at Sunset Bay. Bolt passes down the wing to Rex, who shoots across goal and scores for Blue."><br>
+  <em>Sunset Bay · Bolt finds Rex on the wing. One touch to settle it, then straight through the gap.</em>
+</p>
+
+## Kickoff
+
+**Playing together?** Choose **Local Multiplayer**. Press **A** or **Start** on each controller to join. P1 and P3 defend the blue goal on the left. P2 and P4 defend red on the right. Pick a striker with **↑ ↓** and press **Y** when ready. The countdown starts as soon as two players are ready.
+
+**Playing solo?** Choose **Play vs Bot** with **X**, **Enter** or a tap. On a phone, turn sideways for a bigger pitch. Drag to run, aim at a spot and release to shoot.
+
+| On the pitch | Controller | Solo keyboard |
 | --- | --- | --- |
-| Arena | D-pad left or right | Left or right arrow |
-| Match mode | LB or RB | Z or C |
-| Player 1 | D-pad up or down | Up or down arrow |
+| Move and steal | Left stick or D-pad | WASD or arrows |
+| Sprint | Hold LB | Hold left Shift |
+| Shoot | Tap A or RB | Tap Space |
+| Charge a shot | Hold A or RB, then release | Hold Space, then release |
+| Aim and bend | Right stick before and just after release | Steer up or down before release |
+| Pass to a teammate | X | Local teams only |
+| Rematch | Y | R |
+| Return to menu after a match | A or Start | Enter |
 
-Rooftop, Sunset Bay, Inferno, Frost Lake and Temple all have the same
-dimensions. Each player can pick a different look in the local lobby.
-Striker abilities apply automatically to humans and bots. Rematches keep
-the picks. Check the title screen or the cards in the local lobby.
+> **Release on gold.** The sweet spot is 65–88% charge. A well-timed shot beats a full hold for most strikers. Watch the bar under the ball, especially with Bolt.
 
-| Striker | Ability |
+**Give and go.** Press **X** in possession to lead the nearest available teammate. A defender can intercept the pass. If your teammate is burning or already carrying a ball, you keep possession. Bots look for open runners ahead of them, too.
+
+**Short a player?** Press **Select** in the lobby to add a bot, up to one per side. Press **B** to back out. Players can also join mid-match with **A** and ready up with **Y**.
+
+## Match modes
+
+Tap a setting on the title screen or use **LB / RB** to cycle modes, **← →** for arenas and **↑ ↓** for strikers. On a keyboard, **Z / C** change modes.
+
+| Mode | How to win |
 | --- | --- |
-| Jet | Sprints 10% faster. |
-| Ace | Adds four speed units to shots below a quarter charge. |
-| Bolt | Reaches full charge 22% sooner. |
-| Orbit | Shots lose speed more slowly with 14% less drag. |
-| Rex | Adds twelve speed units at 95% charge or higher. |
-| Bloom | Reaches 0.24 units farther for loose balls. |
-| Fang | Reaches 0.16 units farther to steal from an opponent. |
-| Pixel | Accelerates, turns and stops more quickly. |
-| Nova | Moves 12% faster with the ball. |
-| Echo | Gains 32% speed on the first hard rebound of a shot. |
+| **Classic** | First to three goals. Watch for falling power-ups and play rebounds off the posts. |
+| **Chaos** | Adapt every six seconds as Turbo Run, Super Bounce, Rocket Shots and Giant League take turns. |
+| **Multiball** | Three balls, one per player at a time. When one goes in, it returns to its own lane and the other two stay live. |
+| **Bomb Ball** | First touch lights a six-second fuse. Passes and steals keep it ticking. Hold it at zero and the other team scores. A loose ball explodes harmlessly. |
+| **Tournament** | Win three matches to lift the cup. Start at your chosen arena, then rotate through Classic, Multiball, Bomb Ball, Chaos and a Multiball decider if needed. |
 
-**Chaos** changes one rule every six seconds. Watch the countdown for
-Turbo Run (faster players), Super Bounce (less ball friction and livelier
-banks), Rocket Shots (harder kicks) and Giant League (everyone grows).
-The cycle repeats, with power-ups dropping every four seconds after the
-first drop. Classic keeps the usual power-up timing and physics.
+| ![Four strikers choosing abilities on Rooftop](docs/lobby.jpg) | ![Bomb Ball countdown on the lava pitch at Inferno](docs/bomb-ball.jpg) |
+| :---: | :---: |
+| **Rooftop** · Local lobby | **Inferno** · Bomb Ball |
+| ![Giant League active in the Temple arena](docs/chaos.jpg) | ![Tournament match with a cup scoreboard on Frost Lake](docs/cup.jpg) |
+| **Temple** · Chaos | **Frost Lake** · Tournament |
 
-**Multiball** puts three balls on the pitch. Carry one at a time. Each ball
-has its own possession ring, charge meter and aftertouch. A scored ball
-returns to its starting lane while the other two stay live.
+Every match ends with a breakdown of goals, kicks and steals. Taking a ball directly from an opponent counts as a steal. Picking up a loose ball doesn’t. Rematches keep your striker picks and reset the stats.
 
-**Bomb Ball** starts a six-second fuse on first touch. Steals and passes
-keep it ticking. Hold the ball at zero and the other side gets a point.
-A loose ball explodes harmlessly. A normal goal still counts and resets
-the fuse. Bomb Ball and Multiball both play without power-ups.
+<details>
+<summary><strong>What just fell onto the pitch?</strong> Four power-ups explained</summary>
 
-**Tournament** is a best-of-five series starting at your selected arena.
-Win three goals to take a match and three matches to take the cup. The
-arena advances after each match. Play Classic, Multiball, Bomb Ball,
-Chaos and a Multiball decider as needed. Players keep their strikers
-between matches. A rematch after the final starts a new series.
+Follow the growing shadow and wait for the sign to land. You have ten seconds to collect it. Classic drops a sign every 5–15 seconds. Chaos speeds up to one every four seconds after the first drop. Multiball and Bomb Ball skip power-ups.
 
-## Playing it
+| Pickup | Effect for the next 20 seconds |
+| --- | --- |
+| Enlarger | Grow bigger and reach farther for the ball. |
+| Push Boost | Kick farther, even on a tap. |
+| Wind | Blow the ball and players toward the opposing goal. |
+| Fireball | The ball bounces off everyone. Opponents it touches run wild for five seconds. |
 
-- **Local multiplayer** — press A or Start on each pad to join. Odd slots
-  defend the blue goal on the left. Even slots defend red on the right.
-  Use D-pad up or down to change strikers and Y to ready up. A countdown starts
-  when two are ready. Select adds a bot in the lobby. B returns to the menu.
-- **Play vs Bot** — click or tap the button, press Enter or press X on a pad.
-  You play Blue. On a keyboard use WASD or arrows to move, left Shift to
-  sprint and Space to shoot. With a mouse or touch, hold to run toward a
-  spot, drag to aim and release to shoot.
-- **On the pitch** — move with the left stick or D-pad, hold LB to sprint
-  and run into the ball to take it. Tap A or RB to shoot toward goal.
-  Hold and release in the gold zone for extra power. Aim manually with
-  the right stick and keep steering briefly after a shot to bend it.
-  Use the boards to bank a shot around a defender.
-- **Match recap** — compare goals, kicks and steals at the final whistle.
-  Taking the ball directly from an opponent counts as a steal. Collecting
-  a loose ball does not. Stats reset between matches, including in a cup.
-- **Next round** — press Y or R to rematch with the same players. A, Start,
-  Enter or a tap returns to the menu. Escape leaves a match. Players can
-  join during play and ready up with Y. Unplugging a pad removes its player.
+Hard shots also make the ordinary ball glow. Only the Fireball pickup can set a player alight.
 
-A bot looks at the pitch about four times a second and acts on what it saw,
-so it reacts a little late and its shots are a little off, as a person's are.
-Each look it decides whether to attack with the ball, support a teammate,
-defend goal-side, or chase a loose ball it can reach first. Bots now choose
-from the same move set as a human rather than receiving AI-only advantages:
-they sprint in short bursts when there is ground to cover, choose how long to
-charge a shot from the situation, and sometimes add imperfect aftertouch. The
-actual movement, kick force, aftertouch window, physics and possession rules
-are shared with human players. They do not read the scorch meter or predict
-post rebounds; those simply happen through normal play. Bots still do not pass,
-pick up power-ups on purpose, or vary in difficulty.
+</details>
 
-The ball rebounds from posts and boards. After a goal the ball returns to
-the centre spot, the crowd on the scoring side jumps and the stands light up.
+## Meet the strikers
 
-## Power-ups
+Every ability works automatically. Humans and bots use the same movement, possession and shooting rules.
 
-Every 5 to 15 seconds a signpost drops out of the sky. Its shadow marks where
-it will land, growing as it falls, and it sticks in the grass with a thud.
-Walk into it for what the sign shows; left alone it goes after ten seconds.
-
-- **Enlarger:** you grow for 20 seconds, and reach the ball from further away.
-- **Push Boost:** your kicks go much further for 20 seconds.
-- **Wind:** for 20 seconds the pitch blows towards the other team's goal.
-- **Fireball:** the ball burns for 20 seconds. It cannot be held, bounces off
-  whoever touches it, and sets alight anyone on the other team, who then runs
-  wild for five seconds. This remains distinct from ordinary shot heat, which
-  is visual feedback and does not change possession or hurt players.
-
-## What it is made of
-
-There is no game code. The game is `assets/`:
-
-- `scorchball.scene`: the pitch, goals, scoreboard, ball and on-screen text.
-- `ui.weave`: the responsive title presentation, including hover/active states
-  and a compact narrow-screen composition.
-- `prefabs/title.prefab`: title structure and real UI button hit targets.
-- `prefabs/`: players, the marker over their heads, power-ups, and the title UI.
-- `scripts/title.decay`: title choices and transition into the lobby.
-- `scripts/match.decay`: joining and leaving, ready-up, the countdown, the score,
-  sprint/goal feedback, power-up spawns, bot-mode handoff and the wind.
-- `scripts/player.decay`: walking, sprinting, skins, readying, charged kicking,
-  short-lived aftertouch, growing and burning, and the player-like bot brain.
-- `scripts/ball.decay`: possession, kicks, aftertouch, accumulating shot heat,
-  hard-shot feedback, goal-post rebounds, fire, goals and bank shots.
-- `scripts/powerup.decay`: a signpost falling, landing, and what it gives.
-
-It uses, with no Rust of its own: pads read by **player slot** (`Gamepad`),
-**prefabs**, **Weave** responsive UI, pointer-aware **UI buttons**, **sprite
-animation** for the ten characters' four-way walks and silly-fast sprints,
-**2D physics** so players bump into each other, **signals** between scripts,
-**flecks** for sprinting, celebrations, fire, hard shots and accumulated ball
-heat, **camera shake** for goals and impacts, **sounds**, and **screen text**.
-
-## Changed from the Unity version
-
-- A real title screen now leads into local or bot play instead of dropping
-  straight into the prototype lobby.
-- Players can sprint with the left bumper; it speeds both movement and the
-  existing walk animation, deliberately exaggerates the animation speed, and
-  kicks up flecks while at sprint pace. Bots use the same sprint multiplier in
-  short, situation-driven bursts rather than getting a separate AI speed.
-- Kicks can be charged by holding the right bumper. Players also get a brief
-  fading aftertouch window after release; bots choose an imperfect correction
-  through that same window. Strong shots get extra impact feedback, shots just
-  outside the goal mouth rebound from the posts, and repeated hard strikes
-  visibly heat the ordinary ball until it cools.
-- Goals add a short player-centered celebration burst on top of the existing
-  GOAL callout, camera hit and score update.
-- Up to four players rather than two; odd slots play for Blue, even for Red.
-- Possession, pickups and the Enlarger's reach are decided by distance rather
-  than colliders, because a Sindri collider does not scale with its entity.
-- Fireball can come up. The Unity spawner's `Random.Range(1, 4)` excluded it.
-- Push Boost wears off after 20 seconds rather than lasting the whole match.
-- An unready player stands 1.75 times normal size rather than 2.5, so the
-  lobby still shows the pitch.
-- No music. The Unity project's three tracks are other people's work under
-  terms this repository has not checked, and the engine's MP3 support is an
-  exception the dependency policy would rather not grow; add an OGG with
-  `Audio.loop` in `match.decay` once one is cleared.
-- The RPG Maker character sheet (`actor110.png`) and the unused test art were
-  left out.
-
-## Checked, not just run
-
-`tests/a_match_is_played.rs` plays with pads it presses itself: two join on
-their own sides, ready up and kick off; Blue takes the ball, dribbles and
-scores; a sign cannot be taken until it lands; unplugging a pad takes its
-player off; every power does what it says; and a Fireball sets an opponent
-running wild until it burns out.
-`tests/a_bot_plays.rs` adds a bot with Select, which readies itself and scores
-on a player who stands still, and has two bots play until one scores. `src/lib.rs`
-is the harness that plays it without a window, built from the same public
-pieces a host uses.
-
-## Art and sound
-
-The title illustration and arena backgrounds in `assets/art/` are generated artwork.
-The new player sheets, pitch markings, goals and match graphics are original
-vector drawings rendered to sprites. The crowd shader animates individual
-fans and camera flashes. The power-up signs, shadows and two sound effects
-come from the Unity project. See `art/README.md` for the original textures.
+| | Striker | Ability | Best used for |
+| :---: | --- | --- | --- |
+| ![Jet](docs/strikers/jet.png) | **Jet** | 10% faster sprint | Chasing down a breakaway |
+| ![Ace](docs/strikers/ace.png) | **Ace** | Four extra speed units below 25% charge | Finishing before a defender closes in |
+| ![Bolt](docs/strikers/bolt.png) | **Bolt** | 22% less time to full charge | Hitting gold in tight spaces |
+| ![Orbit](docs/strikers/orbit.png) | **Orbit** | 14% less drag on shots | Shooting from deep |
+| ![Rex](docs/strikers/rex.png) | **Rex** | Twelve extra speed units at 95% charge or higher | Holding for a big finish |
+| ![Bloom](docs/strikers/bloom.png) | **Bloom** | 0.24 extra units of loose-ball reach | Sweeping up rebounds |
+| ![Fang](docs/strikers/fang.png) | **Fang** | 0.16 extra units of stealing reach | Pressing the ball carrier |
+| ![Pixel](docs/strikers/pixel.png) | **Pixel** | Quicker starts, stops and turns | Changing direction at the last moment |
+| ![Nova](docs/strikers/nova.png) | **Nova** | 12% faster with the ball | Dribbling past the last defender |
+| ![Echo](docs/strikers/echo.png) | **Echo** | 32% speed boost on the first hard rebound | Banking a shot around a crowded goal |
 
 ## Development
 
-Scorchball is a [Sindri](https://github.com/vardirhq/sindri-engine) project:
-the game is `assets/` (its scene, prefabs, Weave UI and Decay), and `src/`
-with `tests/` is the headless harness that plays it. It builds against the
-engine commit in `.sindri-engine`; `python3 tools/pin_engine.py <commit>`
-moves the pin.
+[![Scorchball CI](https://github.com/sindri-games/scorchball/actions/workflows/ci.yml/badge.svg)](https://github.com/sindri-games/scorchball/actions/workflows/ci.yml)
+
+Scorchball is a [Sindri](https://github.com/vardirhq/sindri-engine) game. The playable project lives in [assets](assets/). The Rust crate runs the same project headlessly with simulated controllers.
+
+| To change | Start here |
+| --- | --- |
+| Pitch, cameras, scoreboards and ball lanes | [Scene](assets/scorchball.scene) |
+| Title layout, player sprites and match recap | [Weave styles](assets/ui.weave) · [Prefabs](assets/prefabs/) |
+| Lobby, mode rotation and scoring | [Match](assets/scripts/match.decay) · [Party](assets/scripts/party.decay) |
+| Movement, passing, bot decisions and abilities | [Player](assets/scripts/player.decay) · [Strikers](assets/scripts/strikers.decay) |
+| Possession, collisions, pickups and shot heat | [Ball](assets/scripts/ball.decay) · [Power-ups](assets/scripts/powerup.decay) |
+| End-of-match statistics | [Recap](assets/scripts/recap.decay) |
+| Controller and bot regression tests | [Match tests](tests/a_match_is_played.rs) · [Bot tests](tests/a_bot_plays.rs) |
+
+<details>
+<summary><strong>Run the checks locally</strong></summary>
+
+From the repository root, run the headless matches and check the project with the engine revision in [the pin file](.sindri-engine).
 
 ```sh
-cargo test                       # plays matches headlessly against the pinned engine
-```
+cargo fmt --check
+cargo clippy --all-targets
+cargo test
 
-For the project checks, use the engine's tools at the same commit:
-
-```sh
 git clone https://github.com/vardirhq/sindri-engine ../sindri-engine
 git -C ../sindri-engine checkout "$(cat .sindri-engine)"
 cargo run -q --manifest-path ../sindri-engine/Cargo.toml -p decay-lsp -- --check .
 cargo run -q --manifest-path ../sindri-engine/Cargo.toml -p sindri-cli -- project check .
 ```
 
-CI runs all of these on every push and pull request and deploys `main` to
-Pages at <https://sindri-games.github.io/scorchball/>. A nightly run checks
-the game against the engine's `main`, so a breaking engine change shows up
-within a day.
+Use `python3 tools/pin_engine.py <commit>` to update the engine revision and Cargo dependencies together. Pull requests run against the pin. Merges to `main` deploy to [GitHub Pages](https://sindri-games.github.io/scorchball/). A nightly build checks compatibility with the engine’s latest `main`.
 
-The game's history before it moved here is in
-[vardirhq/sindri-engine](https://github.com/vardirhq/sindri-engine) under
-`games/scorchball`; this repository carries those commits.
+</details>
+
+<details>
+<summary><strong>Origins, art and sound</strong></summary>
+
+Scorchball began as a Unity game. Its earlier Sindri history lives under `games/scorchball` in [vardirhq/sindri-engine](https://github.com/vardirhq/sindri-engine). This repository carries those commits.
+
+The title illustration and arena backgrounds use generated artwork. Original vector drawings supply the striker sprites, pitch markings, goals and match graphics. A [crowd shader](assets/art/crowd.wgsl) animates fans and camera flashes. Power-up signs, shadows and two sound effects came from the Unity project. The original music was omitted because its reuse terms are unverified. See the [texture notes](art/README.md) for provenance.
+
+</details>
+
+<p align="center"><a href="https://sindri-games.github.io/scorchball/"><strong>▶ Play Scorchball</strong></a></p>

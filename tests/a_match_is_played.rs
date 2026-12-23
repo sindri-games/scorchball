@@ -433,12 +433,16 @@ fn solo_from_the_title_needs_no_controller() {
     assert!(run.position(blue)[0] > start + 0.5);
 }
 
-#[test]
-fn four_players_can_share_two_sides_and_one_pitch() {
+fn doubles(mode: usize) -> Run {
     let mut run = Run::open().unwrap();
     steps(&mut run, 4);
     for pad in [10, 20, 30, 40] {
         run.connect(pad);
+        if pad == BLUE {
+            for _ in 0..mode {
+                tap(&mut run, BLUE, GamepadButton::RightBumper);
+            }
+        }
         tap(&mut run, pad, GamepadButton::South);
     }
     for pad in [10, 20, 30, 40] {
@@ -447,6 +451,12 @@ fn four_players_can_share_two_sides_and_one_pitch() {
     steps(&mut run, 230);
     assert_eq!(run.tagged("player").len(), 4);
     assert!((run.board("phase") - 2.0).abs() < 0.01);
+    run
+}
+
+#[test]
+fn four_players_can_share_two_sides_and_one_pitch() {
+    let run = doubles(0);
     for (first, second, side) in [(1.0, 3.0, -1.0), (2.0, 4.0, 1.0)] {
         let [x, y] = run.position(player(&run, first));
         let [xx, yy] = run.position(player(&run, second));
@@ -733,4 +743,94 @@ fn ace_taps_harder_and_bolt_reaches_gold_earlier() {
     }
     assert!(shot(1, 1) > shot(0, 1) + 0.2);
     assert!(shot(2, 30) > shot(0, 30) + 0.8);
+}
+
+#[test]
+fn pass_reaches_a_teammate_unless_a_defender_cuts_it_out() {
+    for intercept in [false, true] {
+        let mut run = doubles(0);
+        if intercept {
+            assert!(walk_to(&mut run, RED, 2.0, [-3.25, -2.3], 160));
+        }
+        assert!(walk_to(&mut run, BLUE, 1.0, [0.0, 0.0], 120));
+        steps(&mut run, 12);
+        tap(&mut run, BLUE, GamepadButton::West);
+        steps(&mut run, 35);
+        let expected = if intercept { 2.0 } else { 3.0 };
+        assert!(
+            (run.board("holder") - expected).abs() < 0.01,
+            "holder {} expected {expected}",
+            run.board("holder")
+        );
+    }
+}
+
+#[test]
+fn pass_does_not_throw_away_possession_without_a_teammate() {
+    let mut run = kicked_off();
+    assert!(walk_to(&mut run, BLUE, 1.0, [0.0, 0.0], 120));
+    tap(&mut run, BLUE, GamepadButton::West);
+    steps(&mut run, 15);
+    assert!((run.board("holder") - 1.0).abs() < 0.01);
+}
+
+#[test]
+fn a_bot_finds_a_teammate_ahead_in_space() {
+    let mut run = Run::open().unwrap();
+    steps(&mut run, 4);
+    for pad in [BLUE, RED] {
+        run.connect(pad);
+        tap(&mut run, pad, GamepadButton::South);
+    }
+    tap(&mut run, BLUE, GamepadButton::Select);
+    for pad in [BLUE, RED] {
+        tap(&mut run, pad, GamepadButton::North);
+    }
+    for _ in 0..240 {
+        if run.board("phase") > 1.5 {
+            break;
+        }
+        step(&mut run);
+    }
+    // The red bot starts on the lower right. Offer a forward pass upfield.
+    let red = player(&run, 2.0);
+    let position = &mut run
+        .world
+        .get_mut(red)
+        .unwrap()
+        .transform_3d
+        .as_mut()
+        .unwrap()
+        .position;
+    position[0] = -4.0;
+    position[1] = 5.0;
+    for _ in 0..160 {
+        step(&mut run);
+        if (run.board("holder") - 2.0).abs() < 0.01 {
+            return;
+        }
+    }
+    panic!("the red bot never passed to the open player");
+}
+
+#[test]
+fn multiball_pass_skips_a_teammate_already_carrying() {
+    let mut run = doubles(2);
+    assert!(walk_to(&mut run, 30, 3.0, [0.0, -3.8], 150));
+    assert!(walk_to(&mut run, BLUE, 1.0, [0.0, 0.0], 120));
+    tap(&mut run, BLUE, GamepadButton::West);
+    steps(&mut run, 25);
+    assert!((run.board("holder") - 1.0).abs() < 0.01);
+}
+
+#[test]
+fn a_pass_keeps_the_original_bomb_deadline() {
+    let mut run = doubles(3);
+    assert!(walk_to(&mut run, BLUE, 1.0, [0.0, 0.0], 120));
+    steps(&mut run, 260);
+    tap(&mut run, BLUE, GamepadButton::West);
+    steps(&mut run, 40);
+    assert!((run.board("holder") - 3.0).abs() < 0.01);
+    steps(&mut run, 70);
+    assert!((run.board("score_red") - 1.0).abs() < 0.01);
 }
