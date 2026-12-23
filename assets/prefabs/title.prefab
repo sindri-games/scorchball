@@ -148,6 +148,406 @@
       }
     },
     {
+      "id": "venue",
+      "name": "Venue",
+      "parent": "title-menu",
+      "components": {
+        "weave.style": {
+          "classes": [
+            "title-button",
+            "option"
+          ]
+        },
+        "sindri.ui.button": {
+          "label": "Cycle arena"
+        },
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0.08,
+            0.1,
+            0.14,
+            1.0
+          ],
+          "anchor": "center",
+          "layer": 202
+        }
+      }
+    },
+    {
+      "id": "venuelabel",
+      "name": "VenueLabel",
+      "parent": "venue",
+      "components": {
+        "weave.style": {
+          "classes": [
+            "choice"
+          ]
+        },
+        "sindri.ui.text": {
+          "text": "Cycle arena",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.032,
+          "bounds": [
+            0.5,
+            0.06
+          ],
+          "anchor": "center",
+          "layer": 204,
+          "bold": true
+        }
+      }
+    },
+    {
+      "id": "rules",
+      "name": "Rules",
+      "parent": "title-menu",
+      "components": {
+        "weave.style": {
+          "classes": [
+            "title-button",
+            "option"
+          ]
+        },
+        "sindri.ui.button": {
+          "label": "Toggle Chaos"
+        },
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0.08,
+            0.1,
+            0.14,
+            1.0
+          ],
+          "anchor": "center",
+          "layer": 202
+        }
+      }
+    },
+    {
+      "id": "ruleslabel",
+      "name": "RulesLabel",
+      "parent": "rules",
+      "components": {
+        "weave.style": {
+          "classes": [
+            "choice"
+          ]
+        },
+        "sindri.ui.text": {
+          "text": "Toggle Chaos",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.032,
+          "bounds": [
+            0.5,
+            0.06
+          ],
+          "anchor": "center",
+          "layer": 204,
+          "bold": true
+        }
+      }
+    },
+    {
+      "id": "striker",
+      "name": "Striker",
+      "parent": "title-menu",
+      "components": {
+        "weave.style": {
+          "classes": [
+            "title-button",
+            "option"
+          ]
+        },
+        "sindri.ui.button": {
+          "label": "Cycle striker"
+        },
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0.08,
+            0.1,
+            0.14,
+            1.0
+          ],
+          "anchor": "center",
+          "layer": 202
+        },
+        "sindri.ui.layout": {
+          "direction": "row",
+          "spacing": 0.0,
+          "justify": "center",
+          "align": "center"
+        }
+      }
+    },
+    {
+      "id": "preview-ginger",
+      "name": "Preview0",
+      "parent": "striker",
+      "disabled": false,
+      "components": {
+        "weave.style": {
+          "classes": [
+            "portrait"
+          ]
+        },
+        "sindri.ui.image": {
+          "texture": "art/runners.png#ginger-idle-rd",
+          "anchor": "center",
+          "layer": 205,
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "preview-yellow",
+      "name": "Preview1",
+      "parent": "striker",
+      "disabled": true,
+      "components": {
+        "weave.style": {
+          "classes": [
+            "portrait"
+          ]
+        },
+        "sindri.ui.image": {
+          "texture": "art/runners.png#yellow-idle-rd",
+          "anchor": "center",
+          "layer": 205,
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "preview-bolt",
+      "name": "Preview2",
+      "parent": "striker",
+      "disabled": true,
+      "components": {
+        "weave.style": {
+          "classes": [
+            "portrait"
+          ]
+        },
+        "sindri.ui.image": {
+          "texture": "art/runners.png#bolt-idle-rd",
+          "anchor": "center",
+          "layer": 205,
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "preview-orbit",
+      "name": "Preview3",
+      "parent": "striker",
+      "disabled": true,
+      "components": {
+        "weave.style": {
+          "classes": [
+            "portrait"
+          ]
+        },
+        "sindri.ui.image": {
+          "texture": "art/runners.png#orbit-idle-rd",
+          "anchor": "center",
+          "layer": 205,
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "preview-rex",
+      "name": "Preview4",
+      "parent": "striker",
+      "disabled": true,
+      "components": {
+        "weave.style": {
+          "classes": [
+            "portrait"
+          ]
+        },
+        "sindri.ui.image": {
+          "texture": "art/runners.png#rex-idle-rd",
+          "anchor": "center",
+          "layer": 205,
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "preview-bloom",
+      "name": "Preview5",
+      "parent": "striker",
+      "disabled": true,
+      "components": {
+        "weave.style": {
+          "classes": [
+            "portrait"
+          ]
+        },
+        "sindri.ui.image": {
+          "texture": "art/runners.png#bloom-idle-rd",
+          "anchor": "center",
+          "layer": 205,
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "preview-fang",
+      "name": "Preview6",
+      "parent": "striker",
+      "disabled": true,
+      "components": {
+        "weave.style": {
+          "classes": [
+            "portrait"
+          ]
+        },
+        "sindri.ui.image": {
+          "texture": "art/runners.png#fang-idle-rd",
+          "anchor": "center",
+          "layer": 205,
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "preview-pixel",
+      "name": "Preview7",
+      "parent": "striker",
+      "disabled": true,
+      "components": {
+        "weave.style": {
+          "classes": [
+            "portrait"
+          ]
+        },
+        "sindri.ui.image": {
+          "texture": "art/runners.png#pixel-idle-rd",
+          "anchor": "center",
+          "layer": 205,
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "preview-nova",
+      "name": "Preview8",
+      "parent": "striker",
+      "disabled": true,
+      "components": {
+        "weave.style": {
+          "classes": [
+            "portrait"
+          ]
+        },
+        "sindri.ui.image": {
+          "texture": "art/runners.png#nova-idle-rd",
+          "anchor": "center",
+          "layer": 205,
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "preview-echo",
+      "name": "Preview9",
+      "parent": "striker",
+      "disabled": true,
+      "components": {
+        "weave.style": {
+          "classes": [
+            "portrait"
+          ]
+        },
+        "sindri.ui.image": {
+          "texture": "art/runners.png#echo-idle-rd",
+          "anchor": "center",
+          "layer": 205,
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "strikerlabel",
+      "name": "StrikerLabel",
+      "parent": "striker",
+      "components": {
+        "weave.style": {
+          "classes": [
+            "choice",
+            "player-name"
+          ]
+        },
+        "sindri.ui.text": {
+          "text": "Cycle striker",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.032,
+          "bounds": [
+            0.5,
+            0.06
+          ],
+          "anchor": "center",
+          "layer": 204,
+          "bold": true
+        }
+      }
+    },
+    {
       "id": "title-footnote",
       "name": "Title Footnote",
       "parent": "title-menu",

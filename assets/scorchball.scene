@@ -930,6 +930,82 @@
           "layer": 105
         }
       }
+    },
+    {
+      "id": "tour",
+      "name": "Tour",
+      "transform_3d": {
+        "position": [
+          0,
+          1,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          41.4,
+          23.6,
+          1
+        ]
+      },
+      "components": {
+        "sindri.sprite": {
+          "texture": "art/tour.png",
+          "layer": -3,
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "shader": "art/crowd.wgsl",
+          "shader_params": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "name": "RuleClock",
+      "id": "rule-clock",
+      "disabled": true,
+      "transform_3d": {
+        "position": [
+          0,
+          -9.68,
+          2
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          18,
+          0.115,
+          1
+        ]
+      },
+      "components": {
+        "sindri.shape": {
+          "kind": "rect",
+          "fill": [
+            1,
+            0.52,
+            0.025,
+            1
+          ],
+          "layer": 16
+        }
+      }
     }
   ]
 }

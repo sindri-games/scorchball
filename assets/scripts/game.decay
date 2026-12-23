@@ -24,3 +24,24 @@ state Game {
     var versus_bot: bool = false;
     var solo: bool = false;
 }
+
+// Title choices survive a trip back to the menu. The match restores each
+// human's pick across rematches.
+shared const TURBO: number = 1.0;
+shared const BOUNCE: number = 2.0;
+shared const ROCKET: number = 3.0;
+shared const GIANT: number = 4.0;
+shared const RULE_SECONDS: number = 6.0;
+
+state Cup {
+    var venue: number = 0.0;
+    var chaos: bool = false;
+    var rule: number = 0.0;
+    var remaining: number = 0.0;
+    var pick: number = 0.0;
+}
+
+shared fn striker(index: number) -> String {
+    let names = ["ginger", "yellow", "bolt", "orbit", "rex", "bloom", "fang", "pixel", "nova", "echo"];
+    return names[index];
+}

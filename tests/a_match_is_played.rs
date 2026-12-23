@@ -446,3 +446,99 @@ fn four_players_can_share_two_sides_and_one_pitch() {
         assert!(x * side > 0.0 && xx * side > 0.0 && (yy - y).abs() > 2.0);
     }
 }
+
+#[test]
+fn a_pad_can_pick_an_arena_and_cycle_every_striker() {
+    let mut run = Run::open().unwrap();
+    steps(&mut run, 4);
+    run.connect(BLUE);
+    tap(&mut run, BLUE, GamepadButton::DPadRight);
+    tap(&mut run, BLUE, GamepadButton::South);
+    steps(&mut run, 3);
+    assert!(run.world.is_active(run.entity("tour").unwrap()));
+    assert!(!run.world.is_active(run.entity("arena").unwrap()));
+    let blue = player(&run, 1.0);
+    for skin in [
+        "ginger", "yellow", "bolt", "orbit", "rex", "bloom", "fang", "pixel", "nova", "echo",
+        "ginger",
+    ] {
+        let animation = &run.world.get(blue).unwrap().components["sindri.animation.sprite"];
+        assert_eq!(animation["playing"], format!("{skin}-idle-rd"));
+        tap(&mut run, BLUE, GamepadButton::DPadDown);
+    }
+    assert_eq!(run.tagged("player").len(), 1);
+}
+
+#[test]
+fn chaos_rotates_for_both_players_and_leaves_classic_clean() {
+    use sindri_platform::Key;
+    let mut run = Run::open().unwrap();
+    steps(&mut run, 4);
+    run.connect(BLUE);
+    run.connect(RED);
+    tap(&mut run, BLUE, GamepadButton::RightBumper);
+    for pad in [BLUE, RED] {
+        tap(&mut run, pad, GamepadButton::South);
+    }
+    for pad in [BLUE, RED] {
+        tap(&mut run, pad, GamepadButton::North);
+    }
+    steps(&mut run, 230);
+    let clock = run.entity("rule-clock").unwrap();
+    let hint = run.entity("hint").unwrap();
+    assert!(run.world.is_active(clock));
+    for name in [
+        "TURBO RUN",
+        "SUPER BOUNCE",
+        "ROCKET SHOTS",
+        "GIANT LEAGUE",
+        "TURBO RUN",
+    ] {
+        let message = &run.world.get(hint).unwrap().components["sindri.text"]["text"];
+        assert!(message.as_str().unwrap().contains(name), "{message}");
+        if name == "GIANT LEAGUE" {
+            for id in run.tagged("player") {
+                assert!(run.scale(id) > 4.0);
+            }
+        }
+        steps(&mut run, 360);
+    }
+    run.key(Key::Escape, true);
+    step(&mut run);
+    run.key(Key::Escape, false);
+    steps(&mut run, 5);
+    tap(&mut run, BLUE, GamepadButton::RightBumper);
+    tap(&mut run, BLUE, GamepadButton::West);
+    steps(&mut run, 140);
+    assert!(!run.world.is_active(clock));
+    assert!((run.board("phase") - 2.0).abs() < 0.01);
+}
+
+#[test]
+fn touch_settings_carry_into_solo_play() {
+    use sindri_platform::InputEvent;
+    let mut run = Run::open().unwrap();
+    steps(&mut run, 5);
+    for button in ["Venue", "Rules", "Striker", "Play vs Bot"] {
+        run.present().unwrap();
+        let (id, _) = run
+            .world
+            .entities()
+            .find(|(_, e)| e.name.as_deref() == Some(button))
+            .unwrap();
+        let [x, y] = run.on_screen(id).unwrap();
+        run.input.apply(InputEvent::TouchStarted { id: 1, x, y });
+        step(&mut run);
+        run.input.apply(InputEvent::TouchEnded { id: 1 });
+        steps(&mut run, 2);
+    }
+    steps(&mut run, 120);
+    assert!(run.world.is_active(run.entity("tour").unwrap()));
+    assert!(run.world.is_active(run.entity("rule-clock").unwrap()));
+    let blue = player(&run, 1.0);
+    assert_eq!(
+        run.world.get(blue).unwrap().components["sindri.script"]["properties"]["character"]
+            .as_f64(),
+        Some(1.0)
+    );
+}

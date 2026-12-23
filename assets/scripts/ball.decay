@@ -152,7 +152,9 @@ script Ball {
     fn roll(dt: number) {
         Game.holder = 0.0;
         this.velocity.x += Game.wind * dt;
-        this.velocity *= max(0.0, 1.0 - this.friction * dt);
+        var drag = this.friction;
+        if Cup.rule == BOUNCE { drag *= 0.22; }
+        this.velocity *= max(0.0, 1.0 - drag * dt);
         let step = this.velocity * dt;
         this.transform.position += Vec3(step.x, step.y, 0.0);
     }
@@ -200,7 +202,8 @@ script Ball {
             rebound(abs(y) < this.mouth + this.post_radius);
         } else if abs(y) >= 6.45 {
             this.transform.position.y = clamp(y, -6.42, 6.42);
-            this.velocity.y *= -0.9;
+            if Cup.rule == BOUNCE { this.velocity.y = -this.velocity.y; }
+            else { this.velocity.y *= -0.9; }
             if abs(this.velocity.y) > 3.0 {
                 Audio.play("audio/hit.wav", 0.35);
                 Effects.burst(this.entity);
@@ -220,6 +223,7 @@ script Ball {
         }
         var bounce = 0.90;
         if post { bounce = 0.72; }
+        else if Cup.rule == BOUNCE { bounce = 1.0; }
         if this.transform.position.x > 0.0 {
             this.transform.position.x = this.goal_line - 0.02;
             this.velocity.x = -abs(this.velocity.x) * bounce;
