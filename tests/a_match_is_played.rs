@@ -469,6 +469,14 @@ fn a_pad_can_pick_an_arena_and_cycle_every_striker() {
         "ginger", "yellow", "bolt", "orbit", "rex", "bloom", "fang", "pixel", "nova", "echo",
         "ginger",
     ] {
+        step(&mut run);
+        let label = label_text(&run, "Pick1").unwrap();
+        let name = match skin {
+            "ginger" => "JET".to_owned(),
+            "yellow" => "ACE".to_owned(),
+            other => other.to_uppercase(),
+        };
+        assert!(label.contains(&name) && label.contains('/'), "{label}");
         let animation = &run.world.get(blue).unwrap().components["sindri.animation.sprite"];
         assert_eq!(animation["playing"], format!("{skin}-idle-rd"));
         tap(&mut run, BLUE, GamepadButton::DPadDown);
@@ -635,6 +643,7 @@ fn tournament_rotates_modes_and_restarts_after_a_decider() {
         steps(&mut run, 390);
     }
     assert!((run.board("phase") - 3.0).abs() < 0.01);
+    assert_eq!(label_text(&run, "Victor"), Some("BLUE CHAMPS"));
     let score = &run.world.get(series).unwrap().components["sindri.text"]["text"];
     assert_eq!(score, "CUP    3 - 2");
     tap(&mut run, BLUE, GamepadButton::North);
@@ -644,4 +653,84 @@ fn tournament_rotates_modes_and_restarts_after_a_decider() {
         run.world.get(series).unwrap().components["sindri.text"]["text"],
         "CUP    0 - 0"
     );
+}
+
+fn label_text<'a>(run: &'a Run, name: &str) -> Option<&'a str> {
+    let (_, label) = run
+        .world
+        .entities()
+        .find(|(_, data)| data.name.as_deref() == Some(name))?;
+    label.components["sindri.text"]["text"].as_str()
+}
+
+#[test]
+fn recap_counts_opponent_steals_and_kicks_then_clears_for_rematch() {
+    let mut run = kicked_off();
+    assert!(walk_to(&mut run, BLUE, 1.0, [0.0, 0.0], 180));
+    steps(&mut run, 18);
+    run.axis(RED, GamepadAxis::LeftX, -1.0);
+    for _ in 0..120 {
+        step(&mut run);
+        if run.board("holder") > 1.5 {
+            break;
+        }
+    }
+    run.axis(RED, GamepadAxis::LeftX, 0.0);
+    assert!((run.board("holder") - 2.0).abs() < 0.01);
+    run.axis(RED, GamepadAxis::LeftY, 1.0);
+    steps(&mut run, 12);
+    run.axis(RED, GamepadAxis::RightY, 1.0);
+    tap(&mut run, RED, GamepadButton::South);
+    steps(&mut run, 8);
+    assert!(run.board("holder").abs() < 0.01);
+    for _ in 0..3 {
+        goal_line(&mut run, "ball", -15.5);
+        step(&mut run);
+    }
+    steps(&mut run, 50);
+    assert_eq!(label_text(&run, "Victor"), Some("RED WINS"));
+    assert_eq!(label_text(&run, "Red Total"), Some("3"));
+    assert_eq!(label_text(&run, "Blue Steals"), Some("0"));
+    assert_eq!(label_text(&run, "Red Steals"), Some("1"));
+    assert_eq!(label_text(&run, "Red Kicks"), Some("1"));
+    tap(&mut run, BLUE, GamepadButton::North);
+    steps(&mut run, 240);
+    assert_eq!(label_text(&run, "Victor"), None);
+    for _ in 0..3 {
+        goal_line(&mut run, "ball", 15.5);
+        step(&mut run);
+    }
+    steps(&mut run, 30);
+    assert_eq!(label_text(&run, "Victor"), Some("BLUE WINS"));
+    assert_eq!(label_text(&run, "Red Steals"), Some("0"));
+    assert_eq!(label_text(&run, "Red Kicks"), Some("0"));
+}
+
+#[test]
+fn ace_taps_harder_and_bolt_reaches_gold_earlier() {
+    fn shot(pick: usize, hold: usize) -> f32 {
+        let mut run = Run::open().unwrap();
+        steps(&mut run, 5);
+        run.connect(BLUE);
+        run.connect(RED);
+        for _ in 0..pick {
+            tap(&mut run, BLUE, GamepadButton::DPadDown);
+        }
+        for pad in [BLUE, RED] {
+            tap(&mut run, pad, GamepadButton::South);
+            tap(&mut run, pad, GamepadButton::North);
+        }
+        steps(&mut run, 230);
+        assert!(!run.world.is_active(run.entity("card1").unwrap()));
+        assert!(walk_to(&mut run, BLUE, 1.0, [0.0, 0.0], 180));
+        steps(&mut run, 15);
+        run.axis(BLUE, GamepadAxis::RightY, 1.0);
+        run.button(BLUE, GamepadButton::South, true);
+        steps(&mut run, hold);
+        run.button(BLUE, GamepadButton::South, false);
+        steps(&mut run, 8);
+        -run.position(run.entity("ball").unwrap())[1]
+    }
+    assert!(shot(1, 1) > shot(0, 1) + 0.2);
+    assert!(shot(2, 30) > shot(0, 30) + 0.8);
 }

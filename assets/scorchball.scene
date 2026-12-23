@@ -343,7 +343,8 @@
           "properties": {
             "player": "prefabs/player.prefab",
             "powerup": "prefabs/powerup.prefab",
-            "title": "prefabs/title.prefab"
+            "title": "prefabs/title.prefab",
+            "recap": "prefabs/recap.prefab"
           }
         }
       }
@@ -1623,6 +1624,398 @@
           "layer": 8
         }
       }
+    },
+    {
+      "id": "card1",
+      "name": "Card1",
+      "transform_3d": {
+        "position": [
+          -7,
+          5.6,
+          2
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {},
+      "disabled": true
+    },
+    {
+      "id": "plate1",
+      "name": "Plate1",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          12.8,
+          1.55,
+          1
+        ]
+      },
+      "components": {
+        "sindri.sprite": {
+          "texture": "art/bar.png",
+          "layer": 12,
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "parent": "card1"
+    },
+    {
+      "id": "pick1",
+      "name": "Pick1",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0.1
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.text": {
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.52,
+          "line_height": 0.462,
+          "text": " ",
+          "layer": 25,
+          "color": [
+            0.45,
+            0.92,
+            1,
+            1
+          ],
+          "bold": true
+        }
+      },
+      "parent": "card1"
+    },
+    {
+      "id": "card2",
+      "name": "Card2",
+      "transform_3d": {
+        "position": [
+          7,
+          5.6,
+          2
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {},
+      "disabled": true
+    },
+    {
+      "id": "plate2",
+      "name": "Plate2",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          12.8,
+          1.55,
+          1
+        ]
+      },
+      "components": {
+        "sindri.sprite": {
+          "texture": "art/bar.png",
+          "layer": 12,
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "parent": "card2"
+    },
+    {
+      "id": "pick2",
+      "name": "Pick2",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0.1
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.text": {
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.52,
+          "line_height": 0.462,
+          "text": " ",
+          "layer": 25,
+          "color": [
+            1,
+            0.58,
+            0.64,
+            1
+          ],
+          "bold": true
+        }
+      },
+      "parent": "card2"
+    },
+    {
+      "id": "card3",
+      "name": "Card3",
+      "transform_3d": {
+        "position": [
+          -7,
+          -6,
+          2
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {},
+      "disabled": true
+    },
+    {
+      "id": "plate3",
+      "name": "Plate3",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          12.8,
+          1.55,
+          1
+        ]
+      },
+      "components": {
+        "sindri.sprite": {
+          "texture": "art/bar.png",
+          "layer": 12,
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "parent": "card3"
+    },
+    {
+      "id": "pick3",
+      "name": "Pick3",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0.1
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.text": {
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.52,
+          "line_height": 0.462,
+          "text": " ",
+          "layer": 25,
+          "color": [
+            0.45,
+            0.92,
+            1,
+            1
+          ],
+          "bold": true
+        }
+      },
+      "parent": "card3"
+    },
+    {
+      "id": "card4",
+      "name": "Card4",
+      "transform_3d": {
+        "position": [
+          7,
+          -6,
+          2
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {},
+      "disabled": true
+    },
+    {
+      "id": "plate4",
+      "name": "Plate4",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          12.8,
+          1.55,
+          1
+        ]
+      },
+      "components": {
+        "sindri.sprite": {
+          "texture": "art/bar.png",
+          "layer": 12,
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "parent": "card4"
+    },
+    {
+      "id": "pick4",
+      "name": "Pick4",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0.1
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.text": {
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.52,
+          "line_height": 0.462,
+          "text": " ",
+          "layer": 25,
+          "color": [
+            1,
+            0.58,
+            0.64,
+            1
+          ],
+          "bold": true
+        }
+      },
+      "parent": "card4"
     }
   ]
 }

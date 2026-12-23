@@ -1,0 +1,618 @@
+{
+  "format_version": 1,
+  "metadata": {
+    "name": "Recap"
+  },
+  "entities": [
+    {
+      "id": "recap",
+      "name": "Recap",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          3
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.script": {
+          "source": "scripts/recap.decay",
+          "script": "Recap",
+          "properties": {}
+        }
+      }
+    },
+    {
+      "id": "panel",
+      "name": "Panel",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          24,
+          14,
+          1
+        ]
+      },
+      "components": {
+        "sindri.sprite": {
+          "texture": "art/recap.png",
+          "layer": 30
+        }
+      },
+      "parent": "recap"
+    },
+    {
+      "id": "victor",
+      "name": "Victor",
+      "transform_3d": {
+        "position": [
+          0,
+          4.52,
+          0.1
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.text": {
+          "font": "fonts/Inter.ttf",
+          "font_size": 1.32,
+          "line_height": 1.4520000000000002,
+          "text": " ",
+          "layer": 31,
+          "color": [
+            0.027,
+            0.039,
+            0.16,
+            1
+          ],
+          "bold": true
+        }
+      },
+      "parent": "recap"
+    },
+    {
+      "id": "recap-mode",
+      "name": "Recap Mode",
+      "transform_3d": {
+        "position": [
+          0,
+          -5.03,
+          0.1
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.text": {
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.56,
+          "line_height": 0.6160000000000001,
+          "text": " ",
+          "layer": 31,
+          "color": [
+            1,
+            0.82,
+            0.22,
+            1
+          ],
+          "bold": true
+        }
+      },
+      "parent": "recap"
+    },
+    {
+      "id": "kicks",
+      "name": "Kicks",
+      "transform_3d": {
+        "position": [
+          0,
+          -1.38,
+          0.1
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.text": {
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.65,
+          "line_height": 0.7150000000000001,
+          "text": "KICKS",
+          "layer": 31,
+          "color": [
+            0.8,
+            0.9,
+            1,
+            1
+          ],
+          "bold": true
+        }
+      },
+      "parent": "recap"
+    },
+    {
+      "id": "steals",
+      "name": "Steals",
+      "transform_3d": {
+        "position": [
+          0,
+          -3.04,
+          0.1
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.text": {
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.65,
+          "line_height": 0.7150000000000001,
+          "text": "STEALS",
+          "layer": 31,
+          "color": [
+            0.8,
+            0.9,
+            1,
+            1
+          ],
+          "bold": true
+        }
+      },
+      "parent": "recap"
+    },
+    {
+      "id": "blue-name",
+      "name": "Blue Name",
+      "transform_3d": {
+        "position": [
+          -6.6,
+          2.47,
+          0.1
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.text": {
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.6,
+          "line_height": 0.66,
+          "text": "BLUE",
+          "layer": 31,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bold": true
+        }
+      },
+      "parent": "recap"
+    },
+    {
+      "id": "blue-total",
+      "name": "Blue Total",
+      "transform_3d": {
+        "position": [
+          -6.6,
+          0.98,
+          0.1
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.text": {
+          "font": "fonts/Inter.ttf",
+          "font_size": 1.85,
+          "line_height": 2.035,
+          "text": " ",
+          "layer": 31,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bold": true
+        }
+      },
+      "parent": "recap"
+    },
+    {
+      "id": "blue-kicks",
+      "name": "Blue Kicks",
+      "transform_3d": {
+        "position": [
+          -6.6,
+          -1.38,
+          0.1
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.text": {
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.91,
+          "line_height": 1.0010000000000001,
+          "text": " ",
+          "layer": 31,
+          "color": [
+            0.29,
+            0.93,
+            1,
+            1
+          ],
+          "bold": true
+        }
+      },
+      "parent": "recap"
+    },
+    {
+      "id": "blue-steals",
+      "name": "Blue Steals",
+      "transform_3d": {
+        "position": [
+          -6.6,
+          -3.04,
+          0.1
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.text": {
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.91,
+          "line_height": 1.0010000000000001,
+          "text": " ",
+          "layer": 31,
+          "color": [
+            0.29,
+            0.93,
+            1,
+            1
+          ],
+          "bold": true
+        }
+      },
+      "parent": "recap"
+    },
+    {
+      "id": "blue-sparks",
+      "name": "Blue Sparks",
+      "transform_3d": {
+        "position": [
+          -6.6,
+          4,
+          0.2
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.effect.burst": {
+          "texture": "textures/fleck.png",
+          "count": 26,
+          "speed": 8,
+          "spread": 3.14,
+          "lifetime": 0.8,
+          "size": 0.4,
+          "tint": [
+            0.29,
+            0.93,
+            1,
+            1
+          ],
+          "fade": true,
+          "drag": 1.4,
+          "layer": 32
+        }
+      },
+      "parent": "recap"
+    },
+    {
+      "id": "red-name",
+      "name": "Red Name",
+      "transform_3d": {
+        "position": [
+          6.6,
+          2.47,
+          0.1
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.text": {
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.6,
+          "line_height": 0.66,
+          "text": "RED",
+          "layer": 31,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bold": true
+        }
+      },
+      "parent": "recap"
+    },
+    {
+      "id": "red-total",
+      "name": "Red Total",
+      "transform_3d": {
+        "position": [
+          6.6,
+          0.98,
+          0.1
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.text": {
+          "font": "fonts/Inter.ttf",
+          "font_size": 1.85,
+          "line_height": 2.035,
+          "text": " ",
+          "layer": 31,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bold": true
+        }
+      },
+      "parent": "recap"
+    },
+    {
+      "id": "red-kicks",
+      "name": "Red Kicks",
+      "transform_3d": {
+        "position": [
+          6.6,
+          -1.38,
+          0.1
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.text": {
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.91,
+          "line_height": 1.0010000000000001,
+          "text": " ",
+          "layer": 31,
+          "color": [
+            1,
+            0.45,
+            0.53,
+            1
+          ],
+          "bold": true
+        }
+      },
+      "parent": "recap"
+    },
+    {
+      "id": "red-steals",
+      "name": "Red Steals",
+      "transform_3d": {
+        "position": [
+          6.6,
+          -3.04,
+          0.1
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.text": {
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.91,
+          "line_height": 1.0010000000000001,
+          "text": " ",
+          "layer": 31,
+          "color": [
+            1,
+            0.45,
+            0.53,
+            1
+          ],
+          "bold": true
+        }
+      },
+      "parent": "recap"
+    },
+    {
+      "id": "red-sparks",
+      "name": "Red Sparks",
+      "transform_3d": {
+        "position": [
+          6.6,
+          4,
+          0.2
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.effect.burst": {
+          "texture": "textures/fleck.png",
+          "count": 26,
+          "speed": 8,
+          "spread": 3.14,
+          "lifetime": 0.8,
+          "size": 0.4,
+          "tint": [
+            1,
+            0.45,
+            0.53,
+            1
+          ],
+          "fade": true,
+          "drag": 1.4,
+          "layer": 32
+        }
+      },
+      "parent": "recap"
+    }
+  ]
+}

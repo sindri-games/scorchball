@@ -5,9 +5,12 @@
 // The phase is on the board for everyone, as `Game.phase`. The title screen
 // chooses local or bot play without owning gameplay.
 script Match {
+    var cards_visible: bool = false;
     var shown_mode: number = -1.0;
     @export let player: Prefab;
     @export let powerup: Prefab;
+    @export let recap: Prefab;
+    var results: Entity = null;
     @export let title: Prefab;
     @export let countdown_time: number = 3.5;
     @export let power_min: number = 5.0;
@@ -43,7 +46,19 @@ script Match {
         open_menu();
     }
 
+    fn clear_results() {
+        if this.results != null {
+            World.despawn(this.results);
+            this.results = null;
+        }
+        Stats.blue_kicks = 0.0;
+        Stats.red_kicks = 0.0;
+        Stats.blue_steals = 0.0;
+        Stats.red_steals = 0.0;
+    }
+
     fn open_menu() {
+        clear_results();
         for player in World.with_tag("player") { World.despawn(player); }
         for item in World.with_tag("powerup") { World.despawn(item); }
         this.phase = Phase.Lobby;
@@ -74,6 +89,7 @@ script Match {
     fn update(dt: number) {
         if this.last_aspect != Viewport.aspect { frame(); }
         party_display();
+        lobby_cards();
         portrait();
         World.set_active(World.find("Cover"), !Game.menu_done);
         World.set_active(World.find("Curtain"), !Game.menu_done);
@@ -153,13 +169,11 @@ script Match {
                     this.ending = Timer(0.65);
                     Game.wind = 0.0;
                     this.goal_banner = Timer(0.0);
-                    Ui.set_text(this.goal_text, this.scored + " WINS");
+                    this.results = World.spawn(this.recap);
                     if Party.choice == SERIES {
                         if Game.score_blue >= 3.0 { Party.blue_wins += 1.0; }
                         else { Party.red_wins += 1.0; }
-                        if series_over() {
-                            Ui.set_text(this.goal_text, this.scored + " CHAMPS");
-                        } else {
+                        if !series_over() {
                             this.ending = Timer(2.5);
                         }
                     }
@@ -177,9 +191,9 @@ script Match {
             bar.transform.position.x = -9.0 + bar.transform.scale.x * 0.5;
         }
         let result = this.phase == Phase.Result;
-        let show_goal = !this.goal_banner.done || result;
+        let show_goal = !this.goal_banner.done && !result;
         let show_count = this.phase == Phase.Countdown;
-        let kickoff = !this.kickoff_banner.done && !show_goal;
+        let kickoff = !this.kickoff_banner.done && !show_goal && !result;
         World.set_active(this.count_text, show_count);
         World.set_active(this.kickoff_text, kickoff);
         World.set_active(this.goal_text, show_goal);
@@ -191,7 +205,7 @@ script Match {
         } else if result {
             Ui.set_text(this.hint, "Y  /  R    REMATCH          A  /  TAP  /  ENTER    MENU");
         } else if this.phase == Phase.Lobby {
-            Ui.set_text(this.hint, "A   JOIN     D-PAD   SKIN     Y   READY     SELECT   BOT     B / TAP   BACK");
+            Ui.set_text(this.hint, "A   JOIN     D-PAD   PICK     Y   READY     SELECT   BOT     B / TAP   BACK");
         } else if Party.choice == SERIES && show_count {
             Ui.set_text(this.hint, "MATCH " + (round_index() + 1.0) + "     /     " + mode_tip());
         } else if Cup.rule > 0.0 {
@@ -208,6 +222,7 @@ script Match {
     // Rebuild the roster from the pads still here. Fresh players leave
     // every temporary power, charge and burn in the previous match.
     fn rematch() {
+        clear_results();
         if Party.choice == SERIES {
             if series_over() {
                 Party.blue_wins = 0.0;
@@ -293,6 +308,26 @@ script Match {
         }
     }
 
+    // Reserve two rows per side so four players can compare picks at once.
+    fn lobby_cards() {
+        let picking = this.phase == Phase.Lobby && Game.menu_done && !Game.solo;
+        if !picking && !this.cards_visible { return; }
+        this.cards_visible = picking;
+        for i in 1..5 {
+            World.set_active(World.find("Card" + i), false);
+        }
+        if !picking { return; }
+        for player in World.with_tag("player") {
+            let pick = Player.on(player);
+            let slot = pick.slot;
+            if slot <= 4.0 {
+                let card = World.find("Card" + slot);
+                World.set_active(card, true);
+                Ui.set_text(World.find("Pick" + slot), "P" + slot + "    " + striker_label(pick.skin));
+            }
+        }
+    }
+
     fn party_display() {
         if this.shown_mode != Party.mode {
             this.shown_mode = Party.mode;
@@ -361,7 +396,7 @@ script Match {
             for player in World.with_tag("player") { World.despawn(player); }
             Game.solo = true;
             place(1.0, false, Cup.pick);
-            place(12.0, true, (Cup.pick + Cup.venue + 1.0) % 10.0);
+            place(12.0, true, (Cup.pick + Cup.venue + 1.0) % STRIKERS);
         }
         if Game.solo { return; }
         if !Game.menu_done && !Gamepad.just_pressed(0.0, "south") && !Gamepad.just_pressed(0.0, "start")
@@ -376,7 +411,7 @@ script Match {
                 for player in World.with_tag("player") {
                     if World.property_number(player, "slot", 0.0) == slot { present = true; }
                 }
-                if !present { place(slot, false, (Cup.pick + slot - 1.0) % 10.0); }
+                if !present { place(slot, false, (Cup.pick + slot - 1.0) % STRIKERS); }
             }
         }
         if this.phase == Phase.Lobby && Gamepad.just_pressed(0.0, "select") {
@@ -391,7 +426,7 @@ script Match {
                 if slot == 12.0 { bot_red = true; }
             }
             if !bot_red && (red <= blue || bot_blue) {
-                place(12.0, true, (Cup.pick + Cup.venue + 1.0) % 10.0);
+                place(12.0, true, (Cup.pick + Cup.venue + 1.0) % STRIKERS);
             } else if !bot_blue {
                 place(11.0, true, Cup.pick);
             }

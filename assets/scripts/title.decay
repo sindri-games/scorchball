@@ -6,7 +6,6 @@ script Title {
 
     fn choices() {
         let venues = ["ROOFTOP", "SUNSET BAY", "INFERNO", "FROST LAKE", "TEMPLE"];
-        let roster = ["JET", "ACE", "BOLT", "ORBIT", "REX", "BLOOM", "FANG", "PIXEL", "NOVA", "ECHO"];
         if Ui.is_pressed(World.find("Venue")) || Gamepad.just_pressed(0.0, "dpad_right") || Input.Keyboard.just_pressed("ArrowRight") {
             Cup.venue = (Cup.venue + 1.0) % venues.length;
         }
@@ -20,22 +19,22 @@ script Title {
             Party.choice = (Party.choice + 4.0) % 5.0;
         }
         if Ui.is_pressed(World.find("Striker")) || Gamepad.just_pressed(0.0, "dpad_down") || Input.Keyboard.just_pressed("ArrowDown") {
-            Cup.pick = (Cup.pick + 1.0) % roster.length;
+            Cup.pick = (Cup.pick + 1.0) % STRIKERS;
         }
         if Gamepad.just_pressed(0.0, "dpad_up") || Input.Keyboard.just_pressed("ArrowUp") {
-            Cup.pick = (Cup.pick + roster.length - 1.0) % roster.length;
+            Cup.pick = (Cup.pick + STRIKERS - 1.0) % STRIKERS;
         }
-        for i in 0..roster.length {
+        for i in 0..STRIKERS {
             World.set_active(World.find("Preview" + i), Cup.pick == i);
         }
         let mode = mode_name(Party.choice);
         var goal = "FIRST TO 3";
         if Party.choice == SERIES { goal = "BEST OF 5"; }
-        if Party.choice == BOMB { goal = "DROP IT BEFORE ZERO"; }
-        Ui.set_text(World.find("Title Footnote"), "X   SOLO     /     A   LOCAL     /     " + goal);
+        if Party.choice == BOMB { goal = "6s FUSE"; }
+        Ui.set_text(World.find("Title Footnote"), "X SOLO    /    A LOCAL    /    UP/DOWN    /    " + goal);
         Ui.set_text(World.find("VenueLabel"), "<   ARENA    /    " + venues[Cup.venue] + "   >");
         Ui.set_text(World.find("RulesLabel"), "Z · LB   <   " + mode + "   >   RB · C");
-        Ui.set_text(World.find("StrikerLabel"), "P1    /    " + roster[Cup.pick] + "    /    UP or DOWN");
+        Ui.set_text(World.find("StrikerLabel"), striker_label(Cup.pick));
     }
 
     fn start() {

@@ -1,0 +1,40 @@
+// One set of team totals across all active balls, cleared between matches.
+state Stats {
+    var blue_kicks: number = 0.0;
+    var red_kicks: number = 0.0;
+    var blue_steals: number = 0.0;
+    var red_steals: number = 0.0;
+}
+
+script Recap {
+    var elapsed: number = 0.0;
+    var landed: bool = false;
+
+    fn start() {
+        var winner = "BLUE";
+        if Game.score_red > Game.score_blue { winner = "RED"; }
+        var title = winner + " WINS";
+        if Party.choice == SERIES && series_over() { title = winner + " CHAMPS"; }
+        Ui.set_text(World.find("Victor"), title);
+        Ui.set_text(World.find("Recap Mode"), mode_name(Party.mode));
+        Ui.set_text(World.find("Blue Total"), Game.score_blue.fixed(0));
+        Ui.set_text(World.find("Red Total"), Game.score_red.fixed(0));
+        Ui.set_text(World.find("Blue Kicks"), Stats.blue_kicks.fixed(0));
+        Ui.set_text(World.find("Red Kicks"), Stats.red_kicks.fixed(0));
+        Ui.set_text(World.find("Blue Steals"), Stats.blue_steals.fixed(0));
+        Ui.set_text(World.find("Red Steals"), Stats.red_steals.fixed(0));
+        this.transform.position.y = 18.0;
+    }
+
+    fn update(dt: number) {
+        if this.landed { return; }
+        this.elapsed += dt;
+        let t = max(0.0, 1.0 - this.elapsed / 0.34);
+        this.transform.position.y = 18.0 * t * t * t - 0.45 * sin(t * 3.14159);
+        if t <= 0.0 {
+            this.landed = true;
+            Effects.burst(World.find("Blue Sparks"));
+            Effects.burst(World.find("Red Sparks"));
+        }
+    }
+}
