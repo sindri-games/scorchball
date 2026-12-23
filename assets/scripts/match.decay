@@ -8,6 +8,8 @@ script Match {
     var shown_mode: number = -1.0;
     @export let player: Prefab;
     @export let powerup: Prefab;
+    @export let recap: Prefab;
+    var results: Entity = null;
     @export let title: Prefab;
     @export let countdown_time: number = 3.5;
     @export let power_min: number = 5.0;
@@ -43,7 +45,19 @@ script Match {
         open_menu();
     }
 
+    fn clear_results() {
+        if this.results != null {
+            World.despawn(this.results);
+            this.results = null;
+        }
+        Stats.blue_kicks = 0.0;
+        Stats.red_kicks = 0.0;
+        Stats.blue_steals = 0.0;
+        Stats.red_steals = 0.0;
+    }
+
     fn open_menu() {
+        clear_results();
         for player in World.with_tag("player") { World.despawn(player); }
         for item in World.with_tag("powerup") { World.despawn(item); }
         this.phase = Phase.Lobby;
@@ -153,13 +167,11 @@ script Match {
                     this.ending = Timer(0.65);
                     Game.wind = 0.0;
                     this.goal_banner = Timer(0.0);
-                    Ui.set_text(this.goal_text, this.scored + " WINS");
+                    this.results = World.spawn(this.recap);
                     if Party.choice == SERIES {
                         if Game.score_blue >= 3.0 { Party.blue_wins += 1.0; }
                         else { Party.red_wins += 1.0; }
-                        if series_over() {
-                            Ui.set_text(this.goal_text, this.scored + " CHAMPS");
-                        } else {
+                        if !series_over() {
                             this.ending = Timer(2.5);
                         }
                     }
@@ -177,9 +189,9 @@ script Match {
             bar.transform.position.x = -9.0 + bar.transform.scale.x * 0.5;
         }
         let result = this.phase == Phase.Result;
-        let show_goal = !this.goal_banner.done || result;
+        let show_goal = !this.goal_banner.done && !result;
         let show_count = this.phase == Phase.Countdown;
-        let kickoff = !this.kickoff_banner.done && !show_goal;
+        let kickoff = !this.kickoff_banner.done && !show_goal && !result;
         World.set_active(this.count_text, show_count);
         World.set_active(this.kickoff_text, kickoff);
         World.set_active(this.goal_text, show_goal);
@@ -208,6 +220,7 @@ script Match {
     // Rebuild the roster from the pads still here. Fresh players leave
     // every temporary power, charge and burn in the previous match.
     fn rematch() {
+        clear_results();
         if Party.choice == SERIES {
             if series_over() {
                 Party.blue_wins = 0.0;

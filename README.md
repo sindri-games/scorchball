@@ -55,6 +55,9 @@ between matches. A rematch after the final starts a new series.
   Hold and release in the gold zone for extra power. Aim manually with
   the right stick and keep steering briefly after a shot to bend it.
   Use the boards to bank a shot around a defender.
+- **Match recap** — compare goals, kicks and steals at the final whistle.
+  Taking the ball directly from an opponent counts as a steal. Collecting
+  a loose ball does not. Stats reset between matches, including in a cup.
 - **Next round** — press Y or R to rematch with the same players. A, Start,
   Enter or a tap returns to the menu. Escape leaves a match. Players can
   join during play and ready up with Y. Unplugging a pad removes its player.

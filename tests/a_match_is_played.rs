@@ -635,6 +635,7 @@ fn tournament_rotates_modes_and_restarts_after_a_decider() {
         steps(&mut run, 390);
     }
     assert!((run.board("phase") - 3.0).abs() < 0.01);
+    assert_eq!(recap_text(&run, "Victor"), Some("BLUE CHAMPS"));
     let score = &run.world.get(series).unwrap().components["sindri.text"]["text"];
     assert_eq!(score, "CUP    3 - 2");
     tap(&mut run, BLUE, GamepadButton::North);
@@ -644,4 +645,55 @@ fn tournament_rotates_modes_and_restarts_after_a_decider() {
         run.world.get(series).unwrap().components["sindri.text"]["text"],
         "CUP    0 - 0"
     );
+}
+
+fn recap_text<'a>(run: &'a Run, name: &str) -> Option<&'a str> {
+    let (_, label) = run
+        .world
+        .entities()
+        .find(|(_, data)| data.name.as_deref() == Some(name))?;
+    label.components["sindri.text"]["text"].as_str()
+}
+
+#[test]
+fn recap_counts_opponent_steals_and_kicks_then_clears_for_rematch() {
+    let mut run = kicked_off();
+    assert!(walk_to(&mut run, BLUE, 1.0, [0.0, 0.0], 180));
+    steps(&mut run, 18);
+    run.axis(RED, GamepadAxis::LeftX, -1.0);
+    for _ in 0..120 {
+        step(&mut run);
+        if run.board("holder") > 1.5 {
+            break;
+        }
+    }
+    run.axis(RED, GamepadAxis::LeftX, 0.0);
+    assert!((run.board("holder") - 2.0).abs() < 0.01);
+    run.axis(RED, GamepadAxis::LeftY, 1.0);
+    steps(&mut run, 12);
+    run.axis(RED, GamepadAxis::RightY, 1.0);
+    tap(&mut run, RED, GamepadButton::South);
+    steps(&mut run, 8);
+    assert!(run.board("holder").abs() < 0.01);
+    for _ in 0..3 {
+        goal_line(&mut run, "ball", -15.5);
+        step(&mut run);
+    }
+    steps(&mut run, 50);
+    assert_eq!(recap_text(&run, "Victor"), Some("RED WINS"));
+    assert_eq!(recap_text(&run, "Red Total"), Some("3"));
+    assert_eq!(recap_text(&run, "Blue Steals"), Some("0"));
+    assert_eq!(recap_text(&run, "Red Steals"), Some("1"));
+    assert_eq!(recap_text(&run, "Red Kicks"), Some("1"));
+    tap(&mut run, BLUE, GamepadButton::North);
+    steps(&mut run, 240);
+    assert_eq!(recap_text(&run, "Victor"), None);
+    for _ in 0..3 {
+        goal_line(&mut run, "ball", 15.5);
+        step(&mut run);
+    }
+    steps(&mut run, 30);
+    assert_eq!(recap_text(&run, "Victor"), Some("BLUE WINS"));
+    assert_eq!(recap_text(&run, "Red Steals"), Some("0"));
+    assert_eq!(recap_text(&run, "Red Kicks"), Some("0"));
 }

@@ -343,7 +343,8 @@
           "properties": {
             "player": "prefabs/player.prefab",
             "powerup": "prefabs/powerup.prefab",
-            "title": "prefabs/title.prefab"
+            "title": "prefabs/title.prefab",
+            "recap": "prefabs/recap.prefab"
           }
         }
       }
