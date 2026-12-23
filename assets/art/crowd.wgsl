@@ -7,9 +7,20 @@ fn sprite_shader(input: SpriteShaderInput) -> vec4<f32> {
     let cheer = select(input.params.x, input.params.y, side > 0.0);
     let t = input.time;
     var rgb = input.color.rgb;
+    let tour = input.params.z > 0.5;
+    if tour {
+        // Read one quadrant of the four-venue atlas with a small inset.
+        let i = u32(input.params.z) - 1u;
+        let corner = vec2<f32>(f32(i % 2u), f32(i / 2u));
+        rgb = sample_sprite((corner + clamp(uv, vec2<f32>(0.004), vec2<f32>(0.996))) * 0.5).rgb;
+    }
     let d = min(uv, 1.0-uv);
-    let stands = d.y > 0.064 && d.y < 0.154 && d.x > 0.13;
-    let end = d.x > 0.02 && d.x < 0.078 && d.y > 0.19;
+    var stands = d.y > 0.064 && d.y < 0.154 && d.x > 0.13;
+    var end = d.x > 0.02 && d.x < 0.078 && d.y > 0.19;
+    if tour {
+        stands = d.x > 0.18 && d.x < 0.39 && ((uv.y > 0.112 && uv.y < 0.195) || (uv.y > 0.868 && uv.y < 0.949));
+        end = d.x > 0.05 && d.x < 0.103 && d.y > 0.26 && d.y < 0.45;
+    }
     if stands || end {
         let grid = uv * vec2<f32>(74.0, 24.0);
         let cell = floor(grid);

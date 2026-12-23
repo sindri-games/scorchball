@@ -4,12 +4,41 @@ script Title {
     var local_button: Entity = null;
     var bot_button: Entity = null;
 
+    fn choices() {
+        let venues = ["ROOFTOP", "SUNSET BAY", "INFERNO", "FROST LAKE", "TEMPLE"];
+        let roster = ["JET", "ACE", "BOLT", "ORBIT", "REX", "BLOOM", "FANG", "PIXEL", "NOVA", "ECHO"];
+        if Ui.is_pressed(World.find("Venue")) || Gamepad.just_pressed(0.0, "dpad_right") || Input.Keyboard.just_pressed("ArrowRight") {
+            Cup.venue = (Cup.venue + 1.0) % venues.length;
+        }
+        if Gamepad.just_pressed(0.0, "dpad_left") || Input.Keyboard.just_pressed("ArrowLeft") {
+            Cup.venue = (Cup.venue + venues.length - 1.0) % venues.length;
+        }
+        if Ui.is_pressed(World.find("Rules")) || Gamepad.just_pressed(0.0, "right_bumper") || Input.Keyboard.just_pressed("C") {
+            Cup.chaos = !Cup.chaos;
+        }
+        if Ui.is_pressed(World.find("Striker")) || Gamepad.just_pressed(0.0, "dpad_down") || Input.Keyboard.just_pressed("ArrowDown") {
+            Cup.pick = (Cup.pick + 1.0) % roster.length;
+        }
+        if Gamepad.just_pressed(0.0, "dpad_up") || Input.Keyboard.just_pressed("ArrowUp") {
+            Cup.pick = (Cup.pick + roster.length - 1.0) % roster.length;
+        }
+        for i in 0..roster.length {
+            World.set_active(World.find("Preview" + i), Cup.pick == i);
+        }
+        var mode = "CLASSIC";
+        if Cup.chaos { mode = "CHAOS"; }
+        Ui.set_text(World.find("VenueLabel"), "<   ARENA    /    " + venues[Cup.venue] + "   >");
+        Ui.set_text(World.find("RulesLabel"), "MODE    /    " + mode + "     (RB or C)");
+        Ui.set_text(World.find("StrikerLabel"), "P1    /    " + roster[Cup.pick] + "    /    UP or DOWN");
+    }
+
     fn start() {
         this.local_button = World.find("Local Multiplayer");
         this.bot_button = World.find("Play vs Bot");
     }
 
     fn update(dt: number) {
+        choices();
         if Ui.is_pressed(this.bot_button) || Input.Keyboard.just_pressed("Enter") || Gamepad.just_pressed(0.0, "west") {
             Game.versus_bot = true;
             begin();

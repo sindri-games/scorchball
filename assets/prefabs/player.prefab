@@ -231,6 +231,806 @@
               ],
               "seconds_per_frame": 0.05,
               "looping": true
+            },
+            "bolt-idle-rd": {
+              "frames": [
+                "bolt-idle-rd"
+              ],
+              "seconds_per_frame": 0.1,
+              "looping": false
+            },
+            "bolt-walk-rd": {
+              "frames": [
+                "bolt-walk-rd-0",
+                "bolt-walk-rd-1",
+                "bolt-walk-rd-2",
+                "bolt-walk-rd-3",
+                "bolt-walk-rd-4",
+                "bolt-walk-rd-5",
+                "bolt-walk-rd-6",
+                "bolt-walk-rd-7",
+                "bolt-walk-rd-8",
+                "bolt-walk-rd-9",
+                "bolt-walk-rd-10",
+                "bolt-walk-rd-11"
+              ],
+              "seconds_per_frame": 0.05,
+              "looping": true
+            },
+            "bolt-idle-ld": {
+              "frames": [
+                "bolt-idle-ld"
+              ],
+              "seconds_per_frame": 0.1,
+              "looping": false
+            },
+            "bolt-walk-ld": {
+              "frames": [
+                "bolt-walk-ld-0",
+                "bolt-walk-ld-1",
+                "bolt-walk-ld-2",
+                "bolt-walk-ld-3",
+                "bolt-walk-ld-4",
+                "bolt-walk-ld-5",
+                "bolt-walk-ld-6",
+                "bolt-walk-ld-7",
+                "bolt-walk-ld-8",
+                "bolt-walk-ld-9",
+                "bolt-walk-ld-10",
+                "bolt-walk-ld-11"
+              ],
+              "seconds_per_frame": 0.05,
+              "looping": true
+            },
+            "bolt-idle-lu": {
+              "frames": [
+                "bolt-idle-lu"
+              ],
+              "seconds_per_frame": 0.1,
+              "looping": false
+            },
+            "bolt-walk-lu": {
+              "frames": [
+                "bolt-walk-lu-0",
+                "bolt-walk-lu-1",
+                "bolt-walk-lu-2",
+                "bolt-walk-lu-3",
+                "bolt-walk-lu-4",
+                "bolt-walk-lu-5",
+                "bolt-walk-lu-6",
+                "bolt-walk-lu-7",
+                "bolt-walk-lu-8",
+                "bolt-walk-lu-9",
+                "bolt-walk-lu-10",
+                "bolt-walk-lu-11"
+              ],
+              "seconds_per_frame": 0.05,
+              "looping": true
+            },
+            "bolt-idle-ru": {
+              "frames": [
+                "bolt-idle-ru"
+              ],
+              "seconds_per_frame": 0.1,
+              "looping": false
+            },
+            "bolt-walk-ru": {
+              "frames": [
+                "bolt-walk-ru-0",
+                "bolt-walk-ru-1",
+                "bolt-walk-ru-2",
+                "bolt-walk-ru-3",
+                "bolt-walk-ru-4",
+                "bolt-walk-ru-5",
+                "bolt-walk-ru-6",
+                "bolt-walk-ru-7",
+                "bolt-walk-ru-8",
+                "bolt-walk-ru-9",
+                "bolt-walk-ru-10",
+                "bolt-walk-ru-11"
+              ],
+              "seconds_per_frame": 0.05,
+              "looping": true
+            },
+            "orbit-idle-rd": {
+              "frames": [
+                "orbit-idle-rd"
+              ],
+              "seconds_per_frame": 0.1,
+              "looping": false
+            },
+            "orbit-walk-rd": {
+              "frames": [
+                "orbit-walk-rd-0",
+                "orbit-walk-rd-1",
+                "orbit-walk-rd-2",
+                "orbit-walk-rd-3",
+                "orbit-walk-rd-4",
+                "orbit-walk-rd-5",
+                "orbit-walk-rd-6",
+                "orbit-walk-rd-7",
+                "orbit-walk-rd-8",
+                "orbit-walk-rd-9",
+                "orbit-walk-rd-10",
+                "orbit-walk-rd-11"
+              ],
+              "seconds_per_frame": 0.05,
+              "looping": true
+            },
+            "orbit-idle-ld": {
+              "frames": [
+                "orbit-idle-ld"
+              ],
+              "seconds_per_frame": 0.1,
+              "looping": false
+            },
+            "orbit-walk-ld": {
+              "frames": [
+                "orbit-walk-ld-0",
+                "orbit-walk-ld-1",
+                "orbit-walk-ld-2",
+                "orbit-walk-ld-3",
+                "orbit-walk-ld-4",
+                "orbit-walk-ld-5",
+                "orbit-walk-ld-6",
+                "orbit-walk-ld-7",
+                "orbit-walk-ld-8",
+                "orbit-walk-ld-9",
+                "orbit-walk-ld-10",
+                "orbit-walk-ld-11"
+              ],
+              "seconds_per_frame": 0.05,
+              "looping": true
+            },
+            "orbit-idle-lu": {
+              "frames": [
+                "orbit-idle-lu"
+              ],
+              "seconds_per_frame": 0.1,
+              "looping": false
+            },
+            "orbit-walk-lu": {
+              "frames": [
+                "orbit-walk-lu-0",
+                "orbit-walk-lu-1",
+                "orbit-walk-lu-2",
+                "orbit-walk-lu-3",
+                "orbit-walk-lu-4",
+                "orbit-walk-lu-5",
+                "orbit-walk-lu-6",
+                "orbit-walk-lu-7",
+                "orbit-walk-lu-8",
+                "orbit-walk-lu-9",
+                "orbit-walk-lu-10",
+                "orbit-walk-lu-11"
+              ],
+              "seconds_per_frame": 0.05,
+              "looping": true
+            },
+            "orbit-idle-ru": {
+              "frames": [
+                "orbit-idle-ru"
+              ],
+              "seconds_per_frame": 0.1,
+              "looping": false
+            },
+            "orbit-walk-ru": {
+              "frames": [
+                "orbit-walk-ru-0",
+                "orbit-walk-ru-1",
+                "orbit-walk-ru-2",
+                "orbit-walk-ru-3",
+                "orbit-walk-ru-4",
+                "orbit-walk-ru-5",
+                "orbit-walk-ru-6",
+                "orbit-walk-ru-7",
+                "orbit-walk-ru-8",
+                "orbit-walk-ru-9",
+                "orbit-walk-ru-10",
+                "orbit-walk-ru-11"
+              ],
+              "seconds_per_frame": 0.05,
+              "looping": true
+            },
+            "rex-idle-rd": {
+              "frames": [
+                "rex-idle-rd"
+              ],
+              "seconds_per_frame": 0.1,
+              "looping": false
+            },
+            "rex-walk-rd": {
+              "frames": [
+                "rex-walk-rd-0",
+                "rex-walk-rd-1",
+                "rex-walk-rd-2",
+                "rex-walk-rd-3",
+                "rex-walk-rd-4",
+                "rex-walk-rd-5",
+                "rex-walk-rd-6",
+                "rex-walk-rd-7",
+                "rex-walk-rd-8",
+                "rex-walk-rd-9",
+                "rex-walk-rd-10",
+                "rex-walk-rd-11"
+              ],
+              "seconds_per_frame": 0.05,
+              "looping": true
+            },
+            "rex-idle-ld": {
+              "frames": [
+                "rex-idle-ld"
+              ],
+              "seconds_per_frame": 0.1,
+              "looping": false
+            },
+            "rex-walk-ld": {
+              "frames": [
+                "rex-walk-ld-0",
+                "rex-walk-ld-1",
+                "rex-walk-ld-2",
+                "rex-walk-ld-3",
+                "rex-walk-ld-4",
+                "rex-walk-ld-5",
+                "rex-walk-ld-6",
+                "rex-walk-ld-7",
+                "rex-walk-ld-8",
+                "rex-walk-ld-9",
+                "rex-walk-ld-10",
+                "rex-walk-ld-11"
+              ],
+              "seconds_per_frame": 0.05,
+              "looping": true
+            },
+            "rex-idle-lu": {
+              "frames": [
+                "rex-idle-lu"
+              ],
+              "seconds_per_frame": 0.1,
+              "looping": false
+            },
+            "rex-walk-lu": {
+              "frames": [
+                "rex-walk-lu-0",
+                "rex-walk-lu-1",
+                "rex-walk-lu-2",
+                "rex-walk-lu-3",
+                "rex-walk-lu-4",
+                "rex-walk-lu-5",
+                "rex-walk-lu-6",
+                "rex-walk-lu-7",
+                "rex-walk-lu-8",
+                "rex-walk-lu-9",
+                "rex-walk-lu-10",
+                "rex-walk-lu-11"
+              ],
+              "seconds_per_frame": 0.05,
+              "looping": true
+            },
+            "rex-idle-ru": {
+              "frames": [
+                "rex-idle-ru"
+              ],
+              "seconds_per_frame": 0.1,
+              "looping": false
+            },
+            "rex-walk-ru": {
+              "frames": [
+                "rex-walk-ru-0",
+                "rex-walk-ru-1",
+                "rex-walk-ru-2",
+                "rex-walk-ru-3",
+                "rex-walk-ru-4",
+                "rex-walk-ru-5",
+                "rex-walk-ru-6",
+                "rex-walk-ru-7",
+                "rex-walk-ru-8",
+                "rex-walk-ru-9",
+                "rex-walk-ru-10",
+                "rex-walk-ru-11"
+              ],
+              "seconds_per_frame": 0.05,
+              "looping": true
+            },
+            "bloom-idle-rd": {
+              "frames": [
+                "bloom-idle-rd"
+              ],
+              "seconds_per_frame": 0.1,
+              "looping": false
+            },
+            "bloom-walk-rd": {
+              "frames": [
+                "bloom-walk-rd-0",
+                "bloom-walk-rd-1",
+                "bloom-walk-rd-2",
+                "bloom-walk-rd-3",
+                "bloom-walk-rd-4",
+                "bloom-walk-rd-5",
+                "bloom-walk-rd-6",
+                "bloom-walk-rd-7",
+                "bloom-walk-rd-8",
+                "bloom-walk-rd-9",
+                "bloom-walk-rd-10",
+                "bloom-walk-rd-11"
+              ],
+              "seconds_per_frame": 0.05,
+              "looping": true
+            },
+            "bloom-idle-ld": {
+              "frames": [
+                "bloom-idle-ld"
+              ],
+              "seconds_per_frame": 0.1,
+              "looping": false
+            },
+            "bloom-walk-ld": {
+              "frames": [
+                "bloom-walk-ld-0",
+                "bloom-walk-ld-1",
+                "bloom-walk-ld-2",
+                "bloom-walk-ld-3",
+                "bloom-walk-ld-4",
+                "bloom-walk-ld-5",
+                "bloom-walk-ld-6",
+                "bloom-walk-ld-7",
+                "bloom-walk-ld-8",
+                "bloom-walk-ld-9",
+                "bloom-walk-ld-10",
+                "bloom-walk-ld-11"
+              ],
+              "seconds_per_frame": 0.05,
+              "looping": true
+            },
+            "bloom-idle-lu": {
+              "frames": [
+                "bloom-idle-lu"
+              ],
+              "seconds_per_frame": 0.1,
+              "looping": false
+            },
+            "bloom-walk-lu": {
+              "frames": [
+                "bloom-walk-lu-0",
+                "bloom-walk-lu-1",
+                "bloom-walk-lu-2",
+                "bloom-walk-lu-3",
+                "bloom-walk-lu-4",
+                "bloom-walk-lu-5",
+                "bloom-walk-lu-6",
+                "bloom-walk-lu-7",
+                "bloom-walk-lu-8",
+                "bloom-walk-lu-9",
+                "bloom-walk-lu-10",
+                "bloom-walk-lu-11"
+              ],
+              "seconds_per_frame": 0.05,
+              "looping": true
+            },
+            "bloom-idle-ru": {
+              "frames": [
+                "bloom-idle-ru"
+              ],
+              "seconds_per_frame": 0.1,
+              "looping": false
+            },
+            "bloom-walk-ru": {
+              "frames": [
+                "bloom-walk-ru-0",
+                "bloom-walk-ru-1",
+                "bloom-walk-ru-2",
+                "bloom-walk-ru-3",
+                "bloom-walk-ru-4",
+                "bloom-walk-ru-5",
+                "bloom-walk-ru-6",
+                "bloom-walk-ru-7",
+                "bloom-walk-ru-8",
+                "bloom-walk-ru-9",
+                "bloom-walk-ru-10",
+                "bloom-walk-ru-11"
+              ],
+              "seconds_per_frame": 0.05,
+              "looping": true
+            },
+            "fang-idle-rd": {
+              "frames": [
+                "fang-idle-rd"
+              ],
+              "seconds_per_frame": 0.1,
+              "looping": false
+            },
+            "fang-walk-rd": {
+              "frames": [
+                "fang-walk-rd-0",
+                "fang-walk-rd-1",
+                "fang-walk-rd-2",
+                "fang-walk-rd-3",
+                "fang-walk-rd-4",
+                "fang-walk-rd-5",
+                "fang-walk-rd-6",
+                "fang-walk-rd-7",
+                "fang-walk-rd-8",
+                "fang-walk-rd-9",
+                "fang-walk-rd-10",
+                "fang-walk-rd-11"
+              ],
+              "seconds_per_frame": 0.05,
+              "looping": true
+            },
+            "fang-idle-ld": {
+              "frames": [
+                "fang-idle-ld"
+              ],
+              "seconds_per_frame": 0.1,
+              "looping": false
+            },
+            "fang-walk-ld": {
+              "frames": [
+                "fang-walk-ld-0",
+                "fang-walk-ld-1",
+                "fang-walk-ld-2",
+                "fang-walk-ld-3",
+                "fang-walk-ld-4",
+                "fang-walk-ld-5",
+                "fang-walk-ld-6",
+                "fang-walk-ld-7",
+                "fang-walk-ld-8",
+                "fang-walk-ld-9",
+                "fang-walk-ld-10",
+                "fang-walk-ld-11"
+              ],
+              "seconds_per_frame": 0.05,
+              "looping": true
+            },
+            "fang-idle-lu": {
+              "frames": [
+                "fang-idle-lu"
+              ],
+              "seconds_per_frame": 0.1,
+              "looping": false
+            },
+            "fang-walk-lu": {
+              "frames": [
+                "fang-walk-lu-0",
+                "fang-walk-lu-1",
+                "fang-walk-lu-2",
+                "fang-walk-lu-3",
+                "fang-walk-lu-4",
+                "fang-walk-lu-5",
+                "fang-walk-lu-6",
+                "fang-walk-lu-7",
+                "fang-walk-lu-8",
+                "fang-walk-lu-9",
+                "fang-walk-lu-10",
+                "fang-walk-lu-11"
+              ],
+              "seconds_per_frame": 0.05,
+              "looping": true
+            },
+            "fang-idle-ru": {
+              "frames": [
+                "fang-idle-ru"
+              ],
+              "seconds_per_frame": 0.1,
+              "looping": false
+            },
+            "fang-walk-ru": {
+              "frames": [
+                "fang-walk-ru-0",
+                "fang-walk-ru-1",
+                "fang-walk-ru-2",
+                "fang-walk-ru-3",
+                "fang-walk-ru-4",
+                "fang-walk-ru-5",
+                "fang-walk-ru-6",
+                "fang-walk-ru-7",
+                "fang-walk-ru-8",
+                "fang-walk-ru-9",
+                "fang-walk-ru-10",
+                "fang-walk-ru-11"
+              ],
+              "seconds_per_frame": 0.05,
+              "looping": true
+            },
+            "pixel-idle-rd": {
+              "frames": [
+                "pixel-idle-rd"
+              ],
+              "seconds_per_frame": 0.1,
+              "looping": false
+            },
+            "pixel-walk-rd": {
+              "frames": [
+                "pixel-walk-rd-0",
+                "pixel-walk-rd-1",
+                "pixel-walk-rd-2",
+                "pixel-walk-rd-3",
+                "pixel-walk-rd-4",
+                "pixel-walk-rd-5",
+                "pixel-walk-rd-6",
+                "pixel-walk-rd-7",
+                "pixel-walk-rd-8",
+                "pixel-walk-rd-9",
+                "pixel-walk-rd-10",
+                "pixel-walk-rd-11"
+              ],
+              "seconds_per_frame": 0.05,
+              "looping": true
+            },
+            "pixel-idle-ld": {
+              "frames": [
+                "pixel-idle-ld"
+              ],
+              "seconds_per_frame": 0.1,
+              "looping": false
+            },
+            "pixel-walk-ld": {
+              "frames": [
+                "pixel-walk-ld-0",
+                "pixel-walk-ld-1",
+                "pixel-walk-ld-2",
+                "pixel-walk-ld-3",
+                "pixel-walk-ld-4",
+                "pixel-walk-ld-5",
+                "pixel-walk-ld-6",
+                "pixel-walk-ld-7",
+                "pixel-walk-ld-8",
+                "pixel-walk-ld-9",
+                "pixel-walk-ld-10",
+                "pixel-walk-ld-11"
+              ],
+              "seconds_per_frame": 0.05,
+              "looping": true
+            },
+            "pixel-idle-lu": {
+              "frames": [
+                "pixel-idle-lu"
+              ],
+              "seconds_per_frame": 0.1,
+              "looping": false
+            },
+            "pixel-walk-lu": {
+              "frames": [
+                "pixel-walk-lu-0",
+                "pixel-walk-lu-1",
+                "pixel-walk-lu-2",
+                "pixel-walk-lu-3",
+                "pixel-walk-lu-4",
+                "pixel-walk-lu-5",
+                "pixel-walk-lu-6",
+                "pixel-walk-lu-7",
+                "pixel-walk-lu-8",
+                "pixel-walk-lu-9",
+                "pixel-walk-lu-10",
+                "pixel-walk-lu-11"
+              ],
+              "seconds_per_frame": 0.05,
+              "looping": true
+            },
+            "pixel-idle-ru": {
+              "frames": [
+                "pixel-idle-ru"
+              ],
+              "seconds_per_frame": 0.1,
+              "looping": false
+            },
+            "pixel-walk-ru": {
+              "frames": [
+                "pixel-walk-ru-0",
+                "pixel-walk-ru-1",
+                "pixel-walk-ru-2",
+                "pixel-walk-ru-3",
+                "pixel-walk-ru-4",
+                "pixel-walk-ru-5",
+                "pixel-walk-ru-6",
+                "pixel-walk-ru-7",
+                "pixel-walk-ru-8",
+                "pixel-walk-ru-9",
+                "pixel-walk-ru-10",
+                "pixel-walk-ru-11"
+              ],
+              "seconds_per_frame": 0.05,
+              "looping": true
+            },
+            "nova-idle-rd": {
+              "frames": [
+                "nova-idle-rd"
+              ],
+              "seconds_per_frame": 0.1,
+              "looping": false
+            },
+            "nova-walk-rd": {
+              "frames": [
+                "nova-walk-rd-0",
+                "nova-walk-rd-1",
+                "nova-walk-rd-2",
+                "nova-walk-rd-3",
+                "nova-walk-rd-4",
+                "nova-walk-rd-5",
+                "nova-walk-rd-6",
+                "nova-walk-rd-7",
+                "nova-walk-rd-8",
+                "nova-walk-rd-9",
+                "nova-walk-rd-10",
+                "nova-walk-rd-11"
+              ],
+              "seconds_per_frame": 0.05,
+              "looping": true
+            },
+            "nova-idle-ld": {
+              "frames": [
+                "nova-idle-ld"
+              ],
+              "seconds_per_frame": 0.1,
+              "looping": false
+            },
+            "nova-walk-ld": {
+              "frames": [
+                "nova-walk-ld-0",
+                "nova-walk-ld-1",
+                "nova-walk-ld-2",
+                "nova-walk-ld-3",
+                "nova-walk-ld-4",
+                "nova-walk-ld-5",
+                "nova-walk-ld-6",
+                "nova-walk-ld-7",
+                "nova-walk-ld-8",
+                "nova-walk-ld-9",
+                "nova-walk-ld-10",
+                "nova-walk-ld-11"
+              ],
+              "seconds_per_frame": 0.05,
+              "looping": true
+            },
+            "nova-idle-lu": {
+              "frames": [
+                "nova-idle-lu"
+              ],
+              "seconds_per_frame": 0.1,
+              "looping": false
+            },
+            "nova-walk-lu": {
+              "frames": [
+                "nova-walk-lu-0",
+                "nova-walk-lu-1",
+                "nova-walk-lu-2",
+                "nova-walk-lu-3",
+                "nova-walk-lu-4",
+                "nova-walk-lu-5",
+                "nova-walk-lu-6",
+                "nova-walk-lu-7",
+                "nova-walk-lu-8",
+                "nova-walk-lu-9",
+                "nova-walk-lu-10",
+                "nova-walk-lu-11"
+              ],
+              "seconds_per_frame": 0.05,
+              "looping": true
+            },
+            "nova-idle-ru": {
+              "frames": [
+                "nova-idle-ru"
+              ],
+              "seconds_per_frame": 0.1,
+              "looping": false
+            },
+            "nova-walk-ru": {
+              "frames": [
+                "nova-walk-ru-0",
+                "nova-walk-ru-1",
+                "nova-walk-ru-2",
+                "nova-walk-ru-3",
+                "nova-walk-ru-4",
+                "nova-walk-ru-5",
+                "nova-walk-ru-6",
+                "nova-walk-ru-7",
+                "nova-walk-ru-8",
+                "nova-walk-ru-9",
+                "nova-walk-ru-10",
+                "nova-walk-ru-11"
+              ],
+              "seconds_per_frame": 0.05,
+              "looping": true
+            },
+            "echo-idle-rd": {
+              "frames": [
+                "echo-idle-rd"
+              ],
+              "seconds_per_frame": 0.1,
+              "looping": false
+            },
+            "echo-walk-rd": {
+              "frames": [
+                "echo-walk-rd-0",
+                "echo-walk-rd-1",
+                "echo-walk-rd-2",
+                "echo-walk-rd-3",
+                "echo-walk-rd-4",
+                "echo-walk-rd-5",
+                "echo-walk-rd-6",
+                "echo-walk-rd-7",
+                "echo-walk-rd-8",
+                "echo-walk-rd-9",
+                "echo-walk-rd-10",
+                "echo-walk-rd-11"
+              ],
+              "seconds_per_frame": 0.05,
+              "looping": true
+            },
+            "echo-idle-ld": {
+              "frames": [
+                "echo-idle-ld"
+              ],
+              "seconds_per_frame": 0.1,
+              "looping": false
+            },
+            "echo-walk-ld": {
+              "frames": [
+                "echo-walk-ld-0",
+                "echo-walk-ld-1",
+                "echo-walk-ld-2",
+                "echo-walk-ld-3",
+                "echo-walk-ld-4",
+                "echo-walk-ld-5",
+                "echo-walk-ld-6",
+                "echo-walk-ld-7",
+                "echo-walk-ld-8",
+                "echo-walk-ld-9",
+                "echo-walk-ld-10",
+                "echo-walk-ld-11"
+              ],
+              "seconds_per_frame": 0.05,
+              "looping": true
+            },
+            "echo-idle-lu": {
+              "frames": [
+                "echo-idle-lu"
+              ],
+              "seconds_per_frame": 0.1,
+              "looping": false
+            },
+            "echo-walk-lu": {
+              "frames": [
+                "echo-walk-lu-0",
+                "echo-walk-lu-1",
+                "echo-walk-lu-2",
+                "echo-walk-lu-3",
+                "echo-walk-lu-4",
+                "echo-walk-lu-5",
+                "echo-walk-lu-6",
+                "echo-walk-lu-7",
+                "echo-walk-lu-8",
+                "echo-walk-lu-9",
+                "echo-walk-lu-10",
+                "echo-walk-lu-11"
+              ],
+              "seconds_per_frame": 0.05,
+              "looping": true
+            },
+            "echo-idle-ru": {
+              "frames": [
+                "echo-idle-ru"
+              ],
+              "seconds_per_frame": 0.1,
+              "looping": false
+            },
+            "echo-walk-ru": {
+              "frames": [
+                "echo-walk-ru-0",
+                "echo-walk-ru-1",
+                "echo-walk-ru-2",
+                "echo-walk-ru-3",
+                "echo-walk-ru-4",
+                "echo-walk-ru-5",
+                "echo-walk-ru-6",
+                "echo-walk-ru-7",
+                "echo-walk-ru-8",
+                "echo-walk-ru-9",
+                "echo-walk-ru-10",
+                "echo-walk-ru-11"
+              ],
+              "seconds_per_frame": 0.05,
+              "looping": true
             }
           },
           "playing": "ginger-idle-rd",

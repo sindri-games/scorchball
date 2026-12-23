@@ -11,6 +11,7 @@
 script Player {
     @export let slot: number = 1.0;
     @export let bot: bool = false;
+    @export let character: number = 0.0;
     @export let instant: bool = false;
     // How long a bot takes to notice what changed, and how far off it aims.
     @export let reaction: number = 0.22;
@@ -74,12 +75,11 @@ script Player {
     fn start() {
         if this.slot % 2.0 == 1.0 {
             this.team = 1.0;
-            this.skin = 0.0;
         } else {
             this.team = 2.0;
-            this.skin = 1.0;
             this.face_right = false;
         }
+        this.skin = this.character;
         this.ball = Ball.on(World.find("Ball"));
         let marker = World.spawn_child(this.arrow, this.entity);
         Animation.play(marker, marker_clip());
@@ -136,8 +136,9 @@ script Player {
             this.rematch_press = false;
             return;
         }
-        if !this.ready && (Gamepad.just_pressed(this.slot, "dpad_up") || Gamepad.just_pressed(this.slot, "dpad_down")) {
-            this.skin = 1.0 - this.skin;
+        if !this.ready {
+            if Gamepad.just_pressed(this.slot, "dpad_up") { this.skin = (this.skin + 9.0) % 10.0; }
+            if Gamepad.just_pressed(this.slot, "dpad_down") { this.skin = (this.skin + 1.0) % 10.0; }
         }
         if Gamepad.just_pressed(this.slot, "north") {
             if !this.ready {
@@ -198,6 +199,10 @@ script Player {
             }
             tx = x * pace;
             ty = -y * pace;
+        }
+        if Cup.rule == TURBO {
+            tx *= 1.4;
+            ty *= 1.4;
         }
         tx += Game.wind * 0.4;
         let ease = min(1.0, dt * 12.0);
@@ -270,6 +275,7 @@ script Player {
         }
         // A short gold window rewards timing, while a full hold still works.
         if shot_charge >= 0.65 && shot_charge <= 0.88 { force += 14.0; }
+        if Cup.rule == ROCKET { force *= 1.55; }
         let kick = aim * force;
         this.ball.kick(kick, this.slot);
         this.aftertouch_timer = Timer(this.aftertouch_time);
@@ -297,7 +303,7 @@ script Player {
     fn grow(dt: number) {
         var target: number = 1.0;
         if !this.ready { target = this.big; }
-        else if !this.grow_timer.done { target = this.grown; }
+        else if !this.grow_timer.done || Cup.rule == GIANT { target = this.grown; }
         this.size += (target - this.size) * min(1.0, dt * 3.0);
         this.transform.scale.x = this.normal * this.size;
         this.transform.scale.y = this.normal * this.size;
@@ -327,36 +333,13 @@ script Player {
     }
 
     fn clip_name() -> String {
-        if this.skin == 0.0 {
-            if this.moving {
-                if this.face_right {
-                    if this.face_down { return "ginger-walk-rd"; }
-                    return "ginger-walk-ru";
-                }
-                if this.face_down { return "ginger-walk-ld"; }
-                return "ginger-walk-lu";
-            }
-            if this.face_right {
-                if this.face_down { return "ginger-idle-rd"; }
-                return "ginger-idle-ru";
-            }
-            if this.face_down { return "ginger-idle-ld"; }
-            return "ginger-idle-lu";
-        }
-        if this.moving {
-            if this.face_right {
-                if this.face_down { return "yellow-walk-rd"; }
-                return "yellow-walk-ru";
-            }
-            if this.face_down { return "yellow-walk-ld"; }
-            return "yellow-walk-lu";
-        }
-        if this.face_right {
-            if this.face_down { return "yellow-idle-rd"; }
-            return "yellow-idle-ru";
-        }
-        if this.face_down { return "yellow-idle-ld"; }
-        return "yellow-idle-lu";
+        var motion = "-idle-";
+        if this.moving { motion = "-walk-"; }
+        var side = "l";
+        if this.face_right { side = "r"; }
+        var direction = "u";
+        if this.face_down { direction = "d"; }
+        return striker(this.skin) + motion + side + direction;
     }
 
     fn marker_clip() -> String {

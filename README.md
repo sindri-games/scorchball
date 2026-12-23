@@ -1,8 +1,29 @@
 # Scorchball
 
-First to three wins a night match on a rooftop football pitch. Play against
+First to three wins. Choose from five arenas and ten strikers. Play against
 a bot or bring two to four pads for a couch match on a single screen.
 Scorchball started as a Unity game and is Sindri’s local multiplayer showcase.
+
+## Match setup
+
+Play immediately for a Classic rooftop match. To customize the game, tap
+the three settings on the title screen or use these shortcuts.
+
+| Choice | Gamepad | Keyboard |
+| --- | --- | --- |
+| Arena | D-pad left or right | Left or right arrow |
+| Classic or Chaos | RB | C |
+| Player 1 | D-pad up or down | Up or down arrow |
+
+Rooftop, Sunset Bay, Inferno, Frost Lake and Temple all have the same
+dimensions. Each player can pick a different look in the local lobby.
+All ten strikers play by the same rules. Rematches keep the picks.
+
+**Chaos** changes one rule every six seconds. Watch the countdown for
+Turbo Run (faster players), Super Bounce (less ball friction and livelier
+banks), Rocket Shots (harder kicks) and Giant League (everyone grows).
+The cycle repeats, with power-ups dropping every four seconds after the
+first drop. Classic keeps the usual power-up timing and physics.
 
 ## Playing it
 
@@ -72,7 +93,7 @@ There is no game code. The game is `assets/`:
 
 It uses, with no Rust of its own: pads read by **player slot** (`Gamepad`),
 **prefabs**, **Weave** responsive UI, pointer-aware **UI buttons**, **sprite
-animation** for the two characters' four-way walks and silly-fast sprints,
+animation** for the ten characters' four-way walks and silly-fast sprints,
 **2D physics** so players bump into each other, **signals** between scripts,
 **flecks** for sprinting, celebrations, fire, hard shots and accumulated ball
 heat, **camera shake** for goals and impacts, **sounds**, and **screen text**.
@@ -120,7 +141,7 @@ pieces a host uses.
 
 ## Art and sound
 
-The title illustration and arena in `assets/art/` are generated artwork.
+The title illustration and arena backgrounds in `assets/art/` are generated artwork.
 The new player sheets, pitch markings, goals and match graphics are original
 vector drawings rendered to sprites. The crowd shader animates individual
 fans and camera flashes. The power-up signs, shadows and two sound effects

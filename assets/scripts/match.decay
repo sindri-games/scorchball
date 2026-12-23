@@ -59,6 +59,8 @@ script Match {
         Game.wind = 0.0;
         Game.menu_done = false;
         Game.versus_bot = false;
+        Cup.rule = 0.0;
+        Cup.remaining = 0.0;
         this.next_power = this.power_min;
         World.spawn(this.title);
     }
@@ -73,7 +75,14 @@ script Match {
             open_menu();
             return;
         }
-        let arena = World.find("Arena");
+        var arena = World.find("Arena");
+        let tour = World.find("Tour");
+        World.set_active(arena, Cup.venue == 0.0);
+        World.set_active(tour, Cup.venue > 0.0);
+        if Cup.venue > 0.0 {
+            arena = tour;
+            arena.sprite.shader_params.z = Cup.venue;
+        }
         let roar = max(this.goal_banner.left, this.ending.left);
         arena.sprite.shader_params.x = 0.0;
         arena.sprite.shader_params.y = 0.0;
@@ -117,10 +126,12 @@ script Match {
             }
             Phase.Result => { }
             Phase.Play => {
+                if Cup.chaos { chaos(dt); }
                 powerups(dt);
                 wind(dt);
                 match_fx(dt);
                 if Game.score_blue >= 3.0 || Game.score_red >= 3.0 {
+                    Cup.rule = 0.0;
                     this.phase = Phase.Result;
                     this.ending = Timer(0.65);
                     Game.wind = 0.0;
@@ -130,6 +141,12 @@ script Match {
             }
         }
         Game.phase = this.phase;
+        let bar = World.find("RuleClock");
+        World.set_active(bar, Cup.rule > 0.0 && Viewport.aspect >= 0.8);
+        if Cup.rule > 0.0 {
+            bar.transform.scale.x = 18.0 * Cup.remaining / RULE_SECONDS;
+            bar.transform.position.x = -9.0 + bar.transform.scale.x * 0.5;
+        }
         let result = this.phase == Phase.Result;
         let show_goal = !this.goal_banner.done || result;
         let show_count = this.phase == Phase.Countdown;
@@ -144,6 +161,8 @@ script Match {
             Ui.set_text(this.hint, "Y  /  R    REMATCH          A  /  TAP  /  ENTER    MENU");
         } else if this.phase == Phase.Lobby {
             Ui.set_text(this.hint, "A   JOIN     D-PAD   SKIN     Y   READY     SELECT   BOT     B / TAP   BACK");
+        } else if Cup.rule > 0.0 {
+            Ui.set_text(this.hint, current_rule());
         } else if Game.solo {
             Ui.set_text(this.hint, "WASD   MOVE     SPACE   SHOOT     /     DRAG TO RUN   •   RELEASE TO SHOOT");
         } else {
@@ -155,22 +174,46 @@ script Match {
     // every temporary power, charge and burn in the previous match.
     fn rematch() {
         var slots: List<number> = [];
+        var skins: List<number> = [];
         for player in World.with_tag("player") {
             let slot = World.property_number(player, "slot", 0.0);
-            if Game.solo || slot > 10.0 || Gamepad.is_connected(slot) { slots.push(slot); }
+            if Game.solo || slot > 10.0 || Gamepad.is_connected(slot) {
+                slots.push(slot);
+                skins.push(Player.on(player).skin);
+            }
             World.despawn(player);
         }
         for item in World.with_tag("powerup") { World.despawn(item); }
         Game.score_blue = 0.0;
         Game.score_red = 0.0;
         this.wind_left = 0.0;
+        Cup.rule = 0.0;
+        Cup.remaining = 0.0;
         this.next_power = this.power_min;
         this.joins = 0.0;
-        for slot in slots {
-            place(slot, slot > 10.0);
+        for i in 0..slots.length {
+            let slot = slots[i];
+            place(slot, slot > 10.0, skins[i]);
         }
         this.phase = Phase.Lobby;
         Game.phase = Phase.Lobby;
+    }
+
+    // Every six seconds one rule replaces the previous one. All players
+    // and bots share it. No effect stacks across rounds.
+    fn chaos(dt: number) {
+        Cup.remaining -= dt;
+        if Cup.remaining < 0.00001 {
+            Cup.rule = Cup.rule % GIANT + 1.0;
+            Cup.remaining = RULE_SECONDS;
+            for player in World.with_tag("player") { Effects.burst(player); }
+            Audio.play("audio/run.wav", 0.45);
+        }
+    }
+
+    fn current_rule() -> String {
+        let rules = ["", "TURBO RUN", "SUPER BOUNCE", "ROCKET SHOTS", "GIANT LEAGUE"];
+        return "CHAOS    /    " + rules[Cup.rule] + "    /    " + ceil(Cup.remaining) + "s";
     }
 
     // Keep the complete pitch on screen and use the space around it for
@@ -188,6 +231,8 @@ script Match {
         if this.phase == Phase.Result {
             Ui.set_text(route, this.scored + " WINS");
             Ui.set_text(guide, "Tap for the menu\nY or R for a rematch");
+        } else if Cup.rule > 0.0 {
+            Ui.set_text(guide, current_rule());
         } else if Game.solo {
             Ui.set_text(guide, "Drag to run and aim\nRelease on gold for extra power\nTurn sideways for a bigger pitch");
         } else if this.phase == Phase.Lobby {
@@ -222,8 +267,8 @@ script Match {
             Game.versus_bot = false;
             for player in World.with_tag("player") { World.despawn(player); }
             Game.solo = true;
-            place(1.0, false);
-            place(12.0, true);
+            place(1.0, false, Cup.pick);
+            place(12.0, true, (Cup.pick + Cup.venue + 1.0) % 10.0);
         }
         if Game.solo { return; }
         if !Game.menu_done && !Gamepad.just_pressed(0.0, "south") && !Gamepad.just_pressed(0.0, "start")
@@ -238,7 +283,7 @@ script Match {
                 for player in World.with_tag("player") {
                     if World.property_number(player, "slot", 0.0) == slot { present = true; }
                 }
-                if !present { place(slot, false); }
+                if !present { place(slot, false, (Cup.pick + slot - 1.0) % 10.0); }
             }
         }
         if this.phase == Phase.Lobby && Gamepad.just_pressed(0.0, "select") {
@@ -253,9 +298,9 @@ script Match {
                 if slot == 12.0 { bot_red = true; }
             }
             if !bot_red && (red <= blue || bot_blue) {
-                place(12.0, true);
+                place(12.0, true, (Cup.pick + Cup.venue + 1.0) % 10.0);
             } else if !bot_blue {
-                place(11.0, true);
+                place(11.0, true, Cup.pick);
             }
         }
         let left = Gamepad.left();
@@ -269,7 +314,7 @@ script Match {
     }
 
     // Blue on the left, Red on the right, a second player on a side lower down.
-    fn place(slot: number, bot: bool) {
+    fn place(slot: number, bot: bool, skin: number) {
         var x: number = -7.0;
         if slot % 2.0 == 0.0 { x = 7.0; }
         var y: number = 1.0;
@@ -280,6 +325,7 @@ script Match {
         }
         let made = World.spawn(this.player);
         World.set_property(made, "slot", slot);
+        World.set_property(made, "character", skin);
         World.set_property(made, "bot", bot);
         made.transform.position.x = x;
         made.transform.position.y = y;
@@ -352,6 +398,7 @@ script Match {
             return;
         }
         this.next_power = Random.range(this.power_min, this.power_max);
+        if Cup.chaos { this.next_power = 4.0; }
         let made = World.spawn(this.powerup);
         let roll = Random.int(1.0, 4.0);
         var power = Power.Grow;
