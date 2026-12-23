@@ -5,6 +5,7 @@
 // The phase is on the board for everyone, as `Game.phase`. The title screen
 // chooses local or bot play without owning gameplay.
 script Match {
+    var shown_mode: number = -1.0;
     @export let player: Prefab;
     @export let powerup: Prefab;
     @export let title: Prefab;
@@ -51,6 +52,11 @@ script Match {
         this.ending = Timer(0.0);
         this.wind_left = 0.0;
         this.joins = 0.0;
+        Party.blue_wins = 0.0;
+        Party.red_wins = 0.0;
+        Party.mode = CLASSIC;
+        Party.fuse = 0.0;
+        Party.exploded = false;
         Game.joins = 0.0;
         Game.solo = false;
         Game.phase = Phase.Lobby;
@@ -67,6 +73,7 @@ script Match {
 
     fn update(dt: number) {
         if this.last_aspect != Viewport.aspect { frame(); }
+        party_display();
         portrait();
         World.set_active(World.find("Cover"), !Game.menu_done);
         World.set_active(World.find("Curtain"), !Game.menu_done);
@@ -75,20 +82,30 @@ script Match {
             open_menu();
             return;
         }
+        var venue = Cup.venue;
+        if Party.choice == SERIES {
+            var round = round_index();
+            if this.phase == Phase.Result { round -= 1.0; }
+            venue = (venue + round) % 5.0;
+        }
         var arena = World.find("Arena");
         let tour = World.find("Tour");
-        World.set_active(arena, Cup.venue == 0.0);
-        World.set_active(tour, Cup.venue > 0.0);
-        if Cup.venue > 0.0 {
+        World.set_active(arena, venue == 0.0);
+        World.set_active(tour, venue > 0.0);
+        if venue > 0.0 {
             arena = tour;
-            arena.sprite.shader_params.z = Cup.venue;
+            arena.sprite.shader_params.z = venue;
         }
-        let roar = max(this.goal_banner.left, this.ending.left);
+        let roar = min(1.0, max(this.goal_banner.left, this.ending.left));
         arena.sprite.shader_params.x = 0.0;
         arena.sprite.shader_params.y = 0.0;
         if this.scored == "BLUE" { arena.sprite.shader_params.x = roar; }
         if this.scored == "RED" { arena.sprite.shader_params.y = roar; }
         if this.phase == Phase.Result {
+            if Party.choice == SERIES && !series_over() {
+                if this.ending.done { rematch(); }
+                return;
+            }
             if this.ending.done && (Gamepad.just_pressed(0.0, "north") || Input.Keyboard.just_pressed("R")) {
                 rematch();
                 return;
@@ -126,8 +143,8 @@ script Match {
             }
             Phase.Result => { }
             Phase.Play => {
-                if Cup.chaos { chaos(dt); }
-                powerups(dt);
+                if Party.mode == CHAOS { chaos(dt); }
+                if Party.mode != BOMB && Party.mode != MULTI { powerups(dt); }
                 wind(dt);
                 match_fx(dt);
                 if Game.score_blue >= 3.0 || Game.score_red >= 3.0 {
@@ -137,14 +154,26 @@ script Match {
                     Game.wind = 0.0;
                     this.goal_banner = Timer(0.0);
                     Ui.set_text(this.goal_text, this.scored + " WINS");
+                    if Party.choice == SERIES {
+                        if Game.score_blue >= 3.0 { Party.blue_wins += 1.0; }
+                        else { Party.red_wins += 1.0; }
+                        if series_over() {
+                            Ui.set_text(this.goal_text, this.scored + " CHAMPS");
+                        } else {
+                            this.ending = Timer(2.5);
+                        }
+                    }
                 }
             }
         }
         Game.phase = this.phase;
         let bar = World.find("RuleClock");
-        World.set_active(bar, Cup.rule > 0.0 && Viewport.aspect >= 0.8);
-        if Cup.rule > 0.0 {
-            bar.transform.scale.x = 18.0 * Cup.remaining / RULE_SECONDS;
+        var remaining = 0.0;
+        if Cup.rule > 0.0 { remaining = Cup.remaining / RULE_SECONDS; }
+        if Party.mode == BOMB { remaining = Party.fuse / FUSE; }
+        World.set_active(bar, remaining > 0.0 && Viewport.aspect >= 0.8);
+        if remaining > 0.0 {
+            bar.transform.scale.x = 18.0 * remaining;
             bar.transform.position.x = -9.0 + bar.transform.scale.x * 0.5;
         }
         let result = this.phase == Phase.Result;
@@ -157,12 +186,18 @@ script Match {
         World.set_active(World.find("Banner"), show_count || kickoff || show_goal);
         Ui.set_number(World.find("Blue Score"), Game.score_blue);
         Ui.set_number(World.find("Red Score"), Game.score_red);
-        if result {
+        if result && Party.choice == SERIES && !series_over() {
+            Ui.set_text(this.hint, "UP NEXT     /     " + mode_name(round_mode()));
+        } else if result {
             Ui.set_text(this.hint, "Y  /  R    REMATCH          A  /  TAP  /  ENTER    MENU");
         } else if this.phase == Phase.Lobby {
             Ui.set_text(this.hint, "A   JOIN     D-PAD   SKIN     Y   READY     SELECT   BOT     B / TAP   BACK");
+        } else if Party.choice == SERIES && show_count {
+            Ui.set_text(this.hint, "MATCH " + (round_index() + 1.0) + "     /     " + mode_tip());
         } else if Cup.rule > 0.0 {
             Ui.set_text(this.hint, current_rule());
+        } else if Party.mode == MULTI || Party.mode == BOMB {
+            Ui.set_text(this.hint, mode_tip());
         } else if Game.solo {
             Ui.set_text(this.hint, "WASD   MOVE     SPACE   SHOOT     /     DRAG TO RUN   •   RELEASE TO SHOOT");
         } else {
@@ -173,6 +208,15 @@ script Match {
     // Rebuild the roster from the pads still here. Fresh players leave
     // every temporary power, charge and burn in the previous match.
     fn rematch() {
+        if Party.choice == SERIES {
+            if series_over() {
+                Party.blue_wins = 0.0;
+                Party.red_wins = 0.0;
+            }
+            Party.mode = round_mode();
+        }
+        Party.exploded = false;
+        Party.fuse = 0.0;
         var slots: List<number> = [];
         var skins: List<number> = [];
         for player in World.with_tag("player") {
@@ -228,17 +272,66 @@ script Match {
         World.set_active(guide, narrow && Game.menu_done);
         if !narrow || !Game.menu_done { return; }
         Ui.set_text(route, "FIRST TO 3");
-        if this.phase == Phase.Result {
+        if Party.choice == SERIES {
+            Ui.set_text(route, "CUP   " + Party.blue_wins + " - " + Party.red_wins);
+        }
+        if this.phase == Phase.Result && Party.choice == SERIES && !series_over() {
+            Ui.set_text(guide, this.scored + " wins!   Next up\n" + mode_name(round_mode()));
+        } else if this.phase == Phase.Result {
             Ui.set_text(route, this.scored + " WINS");
             Ui.set_text(guide, "Tap for the menu\nY or R for a rematch");
         } else if Cup.rule > 0.0 {
             Ui.set_text(guide, current_rule());
+        } else if this.phase != Phase.Lobby && (Party.mode == MULTI || Party.mode == BOMB) {
+            Ui.set_text(guide, mode_tip());
         } else if Game.solo {
             Ui.set_text(guide, "Drag to run and aim\nRelease on gold for extra power\nTurn sideways for a bigger pitch");
         } else if this.phase == Phase.Lobby {
             Ui.set_text(guide, "A to join   /   Y to ready up\nTap here to go back");
         } else {
             Ui.set_text(guide, "A to shoot   /   LB to sprint\nRelease on gold for extra power");
+        }
+    }
+
+    fn party_display() {
+        if this.shown_mode != Party.mode {
+            this.shown_mode = Party.mode;
+            show_balls();
+        }
+        if Party.mode == BOMB {
+            let bomb = World.find("Bomb");
+            var size = 1.85;
+            if Party.fuse > 0.0 {
+                let urgency = 1.0 - Party.fuse / FUSE;
+                size += (0.10 + urgency * 0.29) * abs(sin(Party.fuse * (6.0 + urgency * 3.0)));
+            }
+            bomb.transform.scale = Vec3(size, size, 1.0);
+        }
+        if this.phase != Phase.Play { Party.fuse = 0.0; }
+        show_series();
+    }
+
+    fn show_balls() {
+        let multi = Party.mode == MULTI;
+        World.set_active(World.find("North"), multi);
+        World.set_active(World.find("South"), multi);
+        if !multi {
+            for suffix in [" North", " South"] {
+                World.set_active(World.find("Tail" + suffix), false);
+                World.set_active(World.find("Power" + suffix), false);
+                World.set_active(World.find("Gauge" + suffix), false);
+            }
+        }
+        World.set_active(World.find("Bomb"), Party.mode == BOMB);
+    }
+
+    fn show_series() {
+        let series = Party.choice == SERIES && Game.menu_done;
+        let score = World.find("Series");
+        World.set_active(score, series);
+        World.set_active(World.find("Series Plate"), series);
+        if series {
+            Ui.set_text(score, "CUP    " + Party.blue_wins + " - " + Party.red_wins);
         }
     }
 
@@ -335,7 +428,8 @@ script Match {
     }
 
     on GoalScored(team) {
-        if this.phase != Phase.Play { return; }
+        // Multiple balls can cross on one tick. First to three ends scoring.
+        if this.phase != Phase.Play || max(Game.score_blue, Game.score_red) >= 3.0 { return; }
         if team == 1.0 {
             Game.score_blue += 1.0;
             this.scored = "BLUE";
@@ -344,6 +438,10 @@ script Match {
             this.scored = "RED";
         }
         Ui.set_text(this.goal_text, this.scored + " GOAL!");
+        if Party.exploded {
+            Ui.set_text(this.goal_text, this.scored + " +1");
+            Party.exploded = false;
+        }
         this.goal_banner = Timer(1.0);
         this.goal_fx_clock = 0.0;
         Camera.add_trauma(0.6);
@@ -398,7 +496,7 @@ script Match {
             return;
         }
         this.next_power = Random.range(this.power_min, this.power_max);
-        if Cup.chaos { this.next_power = 4.0; }
+        if Party.mode == CHAOS { this.next_power = 4.0; }
         let made = World.spawn(this.powerup);
         let roll = Random.int(1.0, 4.0);
         var power = Power.Grow;

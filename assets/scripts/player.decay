@@ -56,6 +56,8 @@ script Player {
     var charge: number = 0.0;
     var charge_fx: number = 0.0;
     var aftertouch_timer = Timer(0.0);
+    var shot: Ball = null;
+    var target: Entity = null;
     var ball: Ball = null;
     // A bot's plan: where it is heading, and a kick it has decided on.
     var plan_timer = Timer(0.0);
@@ -91,8 +93,36 @@ script Player {
         show();
     }
 
+    // Stick to the ball at our feet. Bots otherwise chase the nearest
+    // playable ball, leaving teammates free to finish their own shots.
+    fn choose_ball() {
+        var best = 1000.0;
+        var chosen = World.find("Ball");
+        for candidate in World.with_tag("ball") {
+            let owner = Ball.on(candidate).owner;
+            let pos = candidate.transform.position;
+            var cost = distance(this.entity, pos.x, pos.y);
+            if owner == this.slot { cost = -1.0; }
+            else if owner > 0.0 && owner % 2.0 == this.slot % 2.0 { cost += 40.0; }
+            if cost < best {
+                chosen = candidate;
+                best = cost;
+            }
+        }
+        if this.target == chosen { return; }
+        this.target = chosen;
+        this.ball = Ball.on(chosen);
+        this.seen_bx = chosen.transform.position.x;
+        this.seen_by = chosen.transform.position.y;
+        this.plan_timer = Timer(0.0);
+        this.kick_now = false;
+        this.kick_left = -1.0;
+        this.charge = 0.0;
+    }
+
     fn update(dt: number) {
         let phase = Game.phase;
+        if phase == Phase.Play && Party.mode == MULTI { choose_ball(); }
         if phase == Phase.Result {
             Physics.set_velocity(this.entity, 0.0, 0.0);
             this.moving = false;
@@ -221,7 +251,7 @@ script Player {
     }
 
     fn try_kick(dt: number, phase: Phase) {
-        if phase != Phase.Play || !this.burn_timer.done || Game.holder != this.slot {
+        if phase != Phase.Play || !this.burn_timer.done || this.ball.owner != this.slot {
             this.charge = 0.0;
             this.charge_fx = 0.0;
             return;
@@ -277,6 +307,7 @@ script Player {
         if shot_charge >= 0.65 && shot_charge <= 0.88 { force += 14.0; }
         if Cup.rule == ROCKET { force *= 1.55; }
         let kick = aim * force;
+        this.shot = this.ball;
         this.ball.kick(kick, this.slot);
         this.aftertouch_timer = Timer(this.aftertouch_time);
         Audio.play("audio/hit.wav", min(1.0, 0.72 + shot_charge * 0.28));
@@ -297,7 +328,7 @@ script Player {
         if pull.length < 0.2 { return; }
         let fade = this.aftertouch_timer.left / this.aftertouch_time;
         let push = pull.normalized * this.aftertouch_strength * fade * dt;
-        this.ball.nudge(push);
+        this.shot.nudge(push, this.slot);
     }
 
     fn grow(dt: number) {
@@ -355,6 +386,13 @@ script Player {
     // from that stale picture: when to sprint, how much to charge a shot, and
     // whether to add a little aftertouch. Physics and possession stay shared.
     fn think(dt: number, phase: Phase) {
+        if Party.mode == BOMB && this.ball.owner == this.slot && Party.fuse < 1.0 {
+            this.kick_left = -1.0;
+            this.kick_now = true;
+            this.aim = Vec2(16.0 * attack_way() - this.transform.position.x, 1.1 - this.transform.position.y).normalized;
+            this.bot_shot_charge = 0.0;
+            return;
+        }
         if this.kick_left >= 0.0 {
             this.kick_left -= dt;
             if this.kick_left < 0.0 { this.kick_now = true; }
@@ -370,7 +408,7 @@ script Player {
         this.seen_bx = bx;
         this.seen_by = by;
 
-        let holder = Game.holder;
+        let holder = this.ball.owner;
         if holder == this.slot {
             attack(bx, by);
         } else if holder > 0.0 && holder % 2.0 == this.slot % 2.0 {

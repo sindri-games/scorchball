@@ -14,7 +14,7 @@ state Game {
     var score_red: number = 0.0;
     // Sideways push on the pitch while a Wind power-up blows; 0 when calm.
     var wind: number = 0.0;
-    // The slot of whoever has the ball, or 0 when it is loose.
+    // The slot of whoever has the centre ball, or 0 when it is loose.
     var holder: number = 0.0;
     // How many players the match has made, bots included.
     var joins: number = 0.0;
@@ -35,7 +35,6 @@ shared const RULE_SECONDS: number = 6.0;
 
 state Cup {
     var venue: number = 0.0;
-    var chaos: bool = false;
     var rule: number = 0.0;
     var remaining: number = 0.0;
     var pick: number = 0.0;

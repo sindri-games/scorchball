@@ -11,6 +11,8 @@
 // Possession is decided by distance rather than by a collider, so an enlarged
 // player reaches further without a body of a different size.
 script Ball {
+    @export let lane: number = 0.0;
+    var owner: number = 0.0;
     @export let friction: number = 2.2;
     @export let reach: number = 0.9;
     @export let goal_line: number = 14.9;
@@ -39,11 +41,14 @@ script Ball {
     var zone: Entity = null;
 
     fn start() {
-        this.trail = World.find("Tail");
-        this.meter = World.find("Gauge");
-        this.fill = World.find("Power");
-        this.zone = World.find("Ball Ring");
-        Game.holder = 0.0;
+        var suffix = "";
+        if this.lane > 0.0 { suffix = " North"; }
+        if this.lane < 0.0 { suffix = " South"; }
+        this.trail = World.find("Tail" + suffix);
+        this.meter = World.find("Gauge" + suffix);
+        this.fill = World.find("Power" + suffix);
+        this.zone = World.find("Ball Ring" + suffix);
+        this.owner = 0.0;
     }
 
     fn update(dt: number) {
@@ -65,6 +70,8 @@ script Ball {
         burn(dt);
         scorch(dt);
         scored();
+        if Party.mode == BOMB { tick_fuse(dt); }
+        if this.lane == 0.0 { Game.holder = this.owner; }
         feedback();
         mark();
     }
@@ -72,6 +79,8 @@ script Ball {
     // A player kicked it: off it goes, and whoever kicked it may bend the
     // shot for a moment.
     fn kick(velocity: Vec2, slot: number) {
+        if this.owner != slot { return; }
+        this.owner = 0.0;
         this.velocity = velocity;
         this.steal_lock = Timer(0.0);
         this.kicker = this.holder;
@@ -89,8 +98,8 @@ script Ball {
 
     // The player sends tiny frame-scaled nudges for only a short time, so
     // aftertouch bends a shot instead of becoming ball steering.
-    fn nudge(push: Vec2) {
-        if this.aftertouch_slot > 0.0 && this.holder == null {
+    fn nudge(push: Vec2, slot: number) {
+        if this.aftertouch_slot == slot && this.holder == null {
             this.velocity += push;
         }
     }
@@ -100,6 +109,34 @@ script Ball {
         this.fire_team = team;
         this.holder = null;
         this.aftertouch_slot = 0.0;
+    }
+
+    fn tick_fuse(dt: number) {
+        if Party.fuse <= 0.0 {
+            if this.holder == null { return; }
+            Party.fuse = FUSE;
+        }
+        Party.fuse -= dt;
+        if Party.fuse > 0.0 { return; }
+        let blast = World.find("Blast");
+        blast.transform.position = this.transform.position;
+        Effects.burst(blast);
+        if this.holder != null {
+            Party.exploded = true;
+            GoalScored.emit(3.0 - team(this.holder));
+        } else {
+            Camera.add_trauma(0.42);
+            Audio.play("audio/hit.wav", 0.9);
+        }
+        reset();
+    }
+
+    fn carrying(player: Entity) -> bool {
+        if Party.mode != MULTI { return false; }
+        for other in World.with_tag("ball") {
+            if other != this.entity && Ball.on(other).holder == player { return true; }
+        }
+        return false;
     }
 
     fn touches() {
@@ -112,7 +149,7 @@ script Ball {
             let distance = offset.length;
             // The one who just kicked it does not take it straight back.
             let fresh = player == this.kicker && this.kicked_ago < 0.3;
-            if distance < this.reach * scale && player != this.holder && !fresh && this.steal_lock.done && Player.on(player).ready {
+            if distance < this.reach * scale && player != this.holder && !fresh && this.steal_lock.done && Player.on(player).ready && !carrying(player) {
                 if this.fire_left > 0.0 {
                     bounce(player, offset, distance);
                 } else {
@@ -146,11 +183,11 @@ script Ball {
         if this.holder_right { side = 0.5; }
         this.transform.position.x = holder.transform.position.x + side * scale;
         this.transform.position.y = holder.transform.position.y - 1.1 * scale;
-        Game.holder = World.property_number(holder, "slot", 0.0);
+        this.owner = World.property_number(holder, "slot", 0.0);
     }
 
     fn roll(dt: number) {
-        Game.holder = 0.0;
+        this.owner = 0.0;
         this.velocity.x += Game.wind * dt;
         var drag = this.friction;
         if Cup.rule == BOUNCE { drag *= 0.22; }
@@ -219,7 +256,7 @@ script Ball {
             this.holder = null;
             this.velocity = Vec2(8.0, 0.0);
             this.steal_lock = Timer(0.22);
-            Game.holder = 0.0;
+            this.owner = 0.0;
         }
         var bounce = 0.90;
         if post { bounce = 0.72; }
@@ -246,13 +283,17 @@ script Ball {
         World.set_active(this.fill, false);
         World.set_active(this.trail, false);
         this.transform.position.x = 0.0;
-        this.transform.position.y = 0.0;
+        this.transform.position.y = this.lane;
+        if this.lane == 0.0 {
+            Game.holder = 0.0;
+            Party.fuse = 0.0;
+        }
         this.velocity = Vec2(0.0, 0.0);
         this.holder = null;
         this.heat = 0.0;
         this.heat_clock = 0.0;
         this.aftertouch_slot = 0.0;
-        Game.holder = 0.0;
+        this.owner = 0.0;
         mark();
     }
 
@@ -279,7 +320,7 @@ script Ball {
 
     // The ring under the ball says whose it is.
     fn mark() {
-        let slot = Game.holder;
+        let slot = this.owner;
         // Pads 1-4 wear their own color; bots 11 and 12 borrow pads 1 and 2's.
         var clip = "none";
         if slot >= 1.0 && slot <= 4.0 { clip = "p" + slot; }
