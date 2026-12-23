@@ -266,12 +266,75 @@ script Player {
         return this.charge_time;
     }
 
+    fn can_receive(friend: Entity) -> bool {
+        let mate = Player.on(friend);
+        if mate == null || friend == this.entity || mate.team != this.team { return false; }
+        if !mate.ready || !mate.burn_timer.done { return false; }
+        if Party.mode == MULTI {
+            for ball in World.with_tag("ball") {
+                if Ball.on(ball).holder == friend { return false; }
+            }
+        }
+        return true;
+    }
+
+    // Project each defender onto the passing lane. Human players can risk
+    // an interception, but a bot waits for space ahead of its teammate.
+    fn open_lane(x: number, y: number, dx: number, dy: number) -> bool {
+        if dx * attack_way() < 2.0 { return false; }
+        for rival in World.with_tag("player") {
+            let opponent = Player.on(rival);
+            if rival != this.entity && opponent != null && opponent.team != this.team && opponent.ready {
+                let rx = rival.transform.position.x - x;
+                let ry = feet(rival) - y;
+                let t = clamp((rx * dx + ry * dy) / (dx * dx + dy * dy), 0.0, 1.0);
+                if Vec2(rx - dx * t, ry - dy * t).length < 1.5 * opponent.size { return false; }
+            }
+        }
+        return true;
+    }
+
+    fn pass_ball() -> bool {
+        let pos = this.ball.transform.position;
+        var receiver: Entity = null;
+        var best = 100.0;
+        for friend in World.with_tag("player") {
+            if can_receive(friend) {
+                let dx = friend.transform.position.x - pos.x;
+                let dy = feet(friend) - pos.y;
+                let gap = Vec2(dx, dy).length;
+                if gap < best && (!this.bot || open_lane(pos.x, pos.y, dx, dy)) {
+                    receiver = friend;
+                    best = gap;
+                }
+            }
+        }
+        if receiver == null { return false; }
+        // Lead the runner at release. Once kicked, the ball rolls freely.
+        let lead = min(0.35, best / 30.0);
+        let tx = clamp(receiver.transform.position.x + Physics.velocity_x(receiver) * lead, -14.5, 14.5);
+        let ty = clamp(feet(receiver) + Physics.velocity_y(receiver) * lead, -6.0, 6.0);
+        let path = Vec2(tx - pos.x, ty - pos.y);
+        if path.length < 0.1 { return false; }
+        var drag = this.ball.friction;
+        if Cup.rule == BOUNCE { drag *= 0.22; }
+        this.ball.kick(path.normalized * (14.0 + path.length * drag), this.slot);
+        this.charge = 0.0;
+        this.charge_fx = 0.0;
+        this.aftertouch_timer = Timer(0.0);
+        this.kick_left = -1.0;
+        this.kick_now = false;
+        Audio.play("audio/hit.wav", 0.55);
+        return true;
+    }
+
     fn try_kick(dt: number, phase: Phase) {
         if phase != Phase.Play || !this.burn_timer.done || this.ball.owner != this.slot {
             this.charge = 0.0;
             this.charge_fx = 0.0;
             return;
         }
+        if !this.bot && Gamepad.just_pressed(pad(), "west") && pass_ball() { return; }
         var aim = Vec2(0.0, 0.0);
         var shot_charge: number = 0.0;
         if this.bot {
@@ -455,6 +518,7 @@ script Player {
         let ahead = (ox - bx) * way;
         let pressed = abs(ox - bx) < 2.0 && abs(oy - by) < 2.0;
         let range = abs(goal_x - bx);
+        if range > 9.0 && this.kick_left < 0.0 && !this.kick_now && pass_ball() { return; }
         maybe_sprint(range, 0.45);
         if this.kick_left < 0.0 && (range < 9.0 || (pressed && range < 15.0 && ahead > 0.0)) {
             var side: number = 1.4;

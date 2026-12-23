@@ -134,11 +134,16 @@ script Match {
         }
         // Counted before anyone new joins, so every player counted has
         // started and has a `ready` to read.
-        var ready: number = 0.0;
+        var blue_ready = 0.0;
+        var red_ready = 0.0;
         for someone in World.with_tag("player") {
             let player = Player.on(someone);
-            if player != null && player.ready { ready += 1.0; }
+            if player != null && player.ready {
+                if player.team == 1.0 { blue_ready += 1.0; }
+                else { red_ready += 1.0; }
+            }
         }
+        let ready = blue_ready + red_ready;
         players();
         match this.phase {
             Phase.Lobby => {
@@ -206,6 +211,8 @@ script Match {
             Ui.set_text(this.hint, "Y  /  R    REMATCH          A  /  TAP  /  ENTER    MENU");
         } else if this.phase == Phase.Lobby {
             Ui.set_text(this.hint, "A   JOIN     D-PAD   PICK     Y   READY     SELECT   BOT     B / TAP   BACK");
+        } else if (blue_ready > 1.0 || red_ready > 1.0) && (show_count || (Party.mode == CLASSIC && Party.choice != SERIES)) {
+            Ui.set_text(this.hint, mode_name(Party.mode) + "     /     X   PASS     A   SHOOT     LB   SPRINT");
         } else if Party.choice == SERIES && show_count {
             Ui.set_text(this.hint, "MATCH " + (round_index() + 1.0) + "     /     " + mode_tip());
         } else if Cup.rule > 0.0 {
