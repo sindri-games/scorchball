@@ -31,9 +31,15 @@ script Title {
         var goal = "FIRST TO 3";
         if Party.choice == SERIES { goal = "BEST OF 5"; }
         if Party.choice == BOMB { goal = "6s FUSE"; }
-        Ui.set_text(World.find("Title Footnote"), "X SOLO    /    A LOCAL    /    UP/DOWN    /    " + goal);
+        var controls = "X SOLO    /    A LOCAL    /    UP/DOWN";
+        var rules = "Z · LB   <   " + mode + "   >   RB · C";
+        if Mobile.enabled {
+            controls = "TAP TO CHANGE";
+            rules = "<     " + mode + "     >";
+        }
+        Ui.set_text(World.find("Title Footnote"), controls + "    /    " + goal);
         Ui.set_text(World.find("VenueLabel"), "<   ARENA    /    " + venues[Cup.venue] + "   >");
-        Ui.set_text(World.find("RulesLabel"), "Z · LB   <   " + mode + "   >   RB · C");
+        Ui.set_text(World.find("RulesLabel"), rules);
         Ui.set_text(World.find("StrikerLabel"), striker_label(Cup.pick));
     }
 

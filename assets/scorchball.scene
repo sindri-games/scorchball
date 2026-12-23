@@ -2016,6 +2016,165 @@
         }
       },
       "parent": "card4"
+    },
+    {
+      "id": "mobile-stick",
+      "name": "Stick Base",
+      "disabled": true,
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.52,
+          0.52,
+          1
+        ]
+      },
+      "components": {
+        "sindri.ui.image": {
+          "texture": "art/stick.png",
+          "anchor": "center",
+          "layer": 129
+        }
+      }
+    },
+    {
+      "id": "mobile-thumb",
+      "name": "Thumb",
+      "disabled": true,
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.255,
+          0.255,
+          1
+        ]
+      },
+      "components": {
+        "sindri.ui.image": {
+          "texture": "art/thumb.png",
+          "anchor": "center",
+          "layer": 130
+        }
+      }
+    },
+    {
+      "id": "mobile-shoot",
+      "name": "Shoot",
+      "disabled": true,
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.435,
+          0.435,
+          1
+        ]
+      },
+      "components": {
+        "sindri.ui.image": {
+          "texture": "art/shoot.png",
+          "anchor": "center",
+          "layer": 129
+        },
+        "sindri.ui.button": {
+          "label": "Hold to charge, release to shoot"
+        }
+      }
+    },
+    {
+      "id": "mobile-sprint",
+      "name": "Sprint",
+      "disabled": true,
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.33,
+          0.33,
+          1
+        ]
+      },
+      "components": {
+        "sindri.ui.image": {
+          "texture": "art/sprint.png",
+          "anchor": "center",
+          "layer": 129
+        },
+        "sindri.ui.button": {
+          "label": "Hold to sprint"
+        }
+      }
+    },
+    {
+      "id": "mobile-exit",
+      "name": "Exit Match",
+      "disabled": true,
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.205,
+          0.205,
+          1
+        ]
+      },
+      "components": {
+        "sindri.ui.image": {
+          "texture": "art/exit.png",
+          "anchor": "center",
+          "layer": 129
+        },
+        "sindri.ui.button": {
+          "label": "Return to title"
+        }
+      }
     }
   ]
 }
