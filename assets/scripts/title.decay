@@ -10,7 +10,7 @@ script Title {
     }
 
     fn update(dt: number) {
-        if Ui.is_pressed(this.bot_button) {
+        if Ui.is_pressed(this.bot_button) || Input.Keyboard.just_pressed("Enter") || Gamepad.just_pressed(0.0, "west") {
             Game.versus_bot = true;
             begin();
             return;

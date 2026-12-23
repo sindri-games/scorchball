@@ -25,20 +25,34 @@ script Match {
     var next_power: number = 5.0;
     var wind_left: number = 0.0;
     var joins: number = 0.0;
-    var blue_digit: Entity = null;
-    var red_digit: Entity = null;
+    var ending = Timer(0.0);
+    var last_aspect: number = 0.0;
+    var scored: String = "";
     var hint: Entity = null;
     var count_text: Entity = null;
     var kickoff_text: Entity = null;
     var goal_text: Entity = null;
 
     fn start() {
-        this.blue_digit = World.find("Blue Score");
-        this.red_digit = World.find("Red Score");
+        frame();
         this.hint = World.find("Hint");
         this.count_text = World.find("Countdown");
         this.kickoff_text = World.find("Kickoff");
         this.goal_text = World.find("Goal");
+        open_menu();
+    }
+
+    fn open_menu() {
+        for player in World.with_tag("player") { World.despawn(player); }
+        for item in World.with_tag("powerup") { World.despawn(item); }
+        this.phase = Phase.Lobby;
+        this.goal_banner = Timer(0.0);
+        this.kickoff_banner = Timer(0.0);
+        this.ending = Timer(0.0);
+        this.wind_left = 0.0;
+        this.joins = 0.0;
+        Game.joins = 0.0;
+        Game.solo = false;
         Game.phase = Phase.Lobby;
         Game.score_blue = 0.0;
         Game.score_red = 0.0;
@@ -50,6 +64,32 @@ script Match {
     }
 
     fn update(dt: number) {
+        if this.last_aspect != Viewport.aspect { frame(); }
+        portrait();
+        World.set_active(World.find("Cover"), !Game.menu_done);
+        World.set_active(World.find("Curtain"), !Game.menu_done);
+        let back = Gamepad.just_pressed(0.0, "east") || (Pointer.just_pressed("Left") && (abs(Pointer.y + 9.04) < 1.0 || (Viewport.aspect < 0.8 && Pointer.overlay_y < -0.45)));
+        if Game.menu_done && (Input.Keyboard.just_pressed("Escape") || (this.phase == Phase.Lobby && back)) {
+            open_menu();
+            return;
+        }
+        let arena = World.find("Arena");
+        let roar = max(this.goal_banner.left, this.ending.left);
+        arena.sprite.shader_params.x = 0.0;
+        arena.sprite.shader_params.y = 0.0;
+        if this.scored == "BLUE" { arena.sprite.shader_params.x = roar; }
+        if this.scored == "RED" { arena.sprite.shader_params.y = roar; }
+        if this.phase == Phase.Result {
+            if this.ending.done && (Gamepad.just_pressed(0.0, "north") || Input.Keyboard.just_pressed("R")) {
+                rematch();
+                return;
+            }
+            if this.ending.done && (Input.Keyboard.just_pressed("Enter") || Pointer.just_pressed("Left")
+                || Gamepad.just_pressed(0.0, "south") || Gamepad.just_pressed(0.0, "start")) {
+                open_menu();
+            }
+            return;
+        }
         // Counted before anyone new joins, so every player counted has
         // started and has a `ready` to read.
         var ready: number = 0.0;
@@ -63,6 +103,8 @@ script Match {
                 if ready >= 2.0 {
                     this.phase = Phase.Countdown;
                     this.countdown = this.countdown_time;
+                    Ui.set_number(this.count_text, 3.0);
+                    if Game.solo { this.countdown = 1.8; Ui.set_number(this.count_text, 2.0); }
                 }
             }
             Phase.Countdown => {
@@ -73,38 +115,130 @@ script Match {
                     count_down(dt);
                 }
             }
+            Phase.Result => { }
             Phase.Play => {
                 powerups(dt);
                 wind(dt);
                 match_fx(dt);
+                if Game.score_blue >= 3.0 || Game.score_red >= 3.0 {
+                    this.phase = Phase.Result;
+                    this.ending = Timer(0.65);
+                    Game.wind = 0.0;
+                    this.goal_banner = Timer(0.0);
+                    Ui.set_text(this.goal_text, this.scored + " WINS");
+                }
             }
         }
         Game.phase = this.phase;
-        World.set_active(this.hint, this.phase == Phase.Lobby);
-        World.set_active(this.count_text, this.phase == Phase.Countdown);
-        World.set_active(this.kickoff_text, !this.kickoff_banner.done);
-        World.set_active(this.goal_text, !this.goal_banner.done);
-        digit(this.blue_digit, Game.score_blue);
-        digit(this.red_digit, Game.score_red);
+        let result = this.phase == Phase.Result;
+        let show_goal = !this.goal_banner.done || result;
+        let show_count = this.phase == Phase.Countdown;
+        let kickoff = !this.kickoff_banner.done && !show_goal;
+        World.set_active(this.count_text, show_count);
+        World.set_active(this.kickoff_text, kickoff);
+        World.set_active(this.goal_text, show_goal);
+        World.set_active(World.find("Banner"), show_count || kickoff || show_goal);
+        Ui.set_number(World.find("Blue Score"), Game.score_blue);
+        Ui.set_number(World.find("Red Score"), Game.score_red);
+        if result {
+            Ui.set_text(this.hint, "Y  /  R    REMATCH          A  /  TAP  /  ENTER    MENU");
+        } else if this.phase == Phase.Lobby {
+            Ui.set_text(this.hint, "A   JOIN     D-PAD   SKIN     Y   READY     SELECT   BOT     B / TAP   BACK");
+        } else if Game.solo {
+            Ui.set_text(this.hint, "WASD   MOVE     SPACE   SHOOT     /     DRAG TO RUN   •   RELEASE TO SHOOT");
+        } else {
+            Ui.set_text(this.hint, "A   SHOOT     HOLD FOR GOLD     LB   SPRINT     RIGHT STICK   AIM");
+        }
+    }
+
+    // Rebuild the roster from the pads still here. Fresh players leave
+    // every temporary power, charge and burn in the previous match.
+    fn rematch() {
+        var slots: List<number> = [];
+        for player in World.with_tag("player") {
+            let slot = World.property_number(player, "slot", 0.0);
+            if Game.solo || slot > 10.0 || Gamepad.is_connected(slot) { slots.push(slot); }
+            World.despawn(player);
+        }
+        for item in World.with_tag("powerup") { World.despawn(item); }
+        Game.score_blue = 0.0;
+        Game.score_red = 0.0;
+        this.wind_left = 0.0;
+        this.next_power = this.power_min;
+        this.joins = 0.0;
+        for slot in slots {
+            place(slot, slot > 10.0);
+        }
+        this.phase = Phase.Lobby;
+        Game.phase = Phase.Lobby;
+    }
+
+    // Keep the complete pitch on screen and use the space around it for
+    // instructions at phone size. Landscape has room for the stadium ribbon.
+    fn portrait() {
+        let narrow = Viewport.aspect < 0.8;
+        World.set_active(this.hint, !narrow);
+        World.set_active(World.find("Controls"), !narrow);
+        let route = World.find("Route");
+        let guide = World.find("Guide");
+        World.set_active(route, narrow && Game.menu_done);
+        World.set_active(guide, narrow && Game.menu_done);
+        if !narrow || !Game.menu_done { return; }
+        Ui.set_text(route, "FIRST TO 3");
+        if this.phase == Phase.Result {
+            Ui.set_text(route, this.scored + " WINS");
+            Ui.set_text(guide, "Tap for the menu\nY or R for a rematch");
+        } else if Game.solo {
+            Ui.set_text(guide, "Drag to run and aim\nRelease on gold for extra power\nTurn sideways for a bigger pitch");
+        } else if this.phase == Phase.Lobby {
+            Ui.set_text(guide, "A to join   /   Y to ready up\nTap here to go back");
+        } else {
+            Ui.set_text(guide, "A to shoot   /   LB to sprint\nRelease on gold for extra power");
+        }
+    }
+
+    fn frame() {
+        let ratio = max(0.1, Viewport.aspect);
+        this.last_aspect = ratio;
+        Camera.orthographic_size(World.find("Camera"), max(21.2, 35.0 / ratio));
+        let cover = World.find("Cover");
+        cover.transform.scale = Vec3(2.0 * ratio, 2.0, 1.0);
+        if ratio <= 1.0 {
+            let height = min(1.0, ratio * 1.26);
+            cover.transform.scale.y = height;
+            cover.transform.position.y = 0.92 - height * 0.5;
+        } else {
+            cover.transform.position.y = 0.0;
+        }
     }
 
     // A pad that joins gets a player on its side of the pitch; a pad that is
-    // unplugged takes its player with it. In versus-bot mode the first human
-    // gets one opponent on the other side automatically.
+    // unplugged takes its player with it. Solo play starts both sides together.
     //
     // Select in the lobby still adds a bot to the side with fewer players, one
     // bot a side, so local play keeps the original quick bot toggle too.
     fn players() {
+        if Game.versus_bot {
+            Game.versus_bot = false;
+            for player in World.with_tag("player") { World.despawn(player); }
+            Game.solo = true;
+            place(1.0, false);
+            place(12.0, true);
+        }
+        if Game.solo { return; }
+        if !Game.menu_done && !Gamepad.just_pressed(0.0, "south") && !Gamepad.just_pressed(0.0, "start")
+            && !Gamepad.just_pressed(0.0, "select") { return; }
         let joined = Gamepad.joined();
-        if joined > 0.0 {
-            place(joined, false);
-            if Game.versus_bot {
-                if joined % 2.0 == 1.0 {
-                    place(12.0, true);
-                } else {
-                    place(11.0, true);
+        // A pad keeps its slot between matches. A or Start re-enters
+        // without unplugging, even when the join edge was in the last round.
+        for slot in 1..5 {
+            let returning = Gamepad.just_pressed(slot, "south") || Gamepad.just_pressed(slot, "start");
+            if (slot == joined && !Gamepad.just_pressed(0.0, "west")) || returning {
+                var present = false;
+                for player in World.with_tag("player") {
+                    if World.property_number(player, "slot", 0.0) == slot { present = true; }
                 }
-                Game.versus_bot = false;
+                if !present { place(slot, false); }
             }
         }
         if this.phase == Phase.Lobby && Gamepad.just_pressed(0.0, "select") {
@@ -149,6 +283,7 @@ script Match {
         World.set_property(made, "bot", bot);
         made.transform.position.x = x;
         made.transform.position.y = y;
+        World.set_property(made, "instant", this.phase == Phase.Result);
         this.joins += 1.0;
         Game.joins = this.joins;
     }
@@ -157,10 +292,13 @@ script Match {
         if this.phase != Phase.Play { return; }
         if team == 1.0 {
             Game.score_blue += 1.0;
+            this.scored = "BLUE";
         } else {
             Game.score_red += 1.0;
+            this.scored = "RED";
         }
-        this.goal_banner = Timer(2.0);
+        Ui.set_text(this.goal_text, this.scored + " GOAL!");
+        this.goal_banner = Timer(1.0);
         this.goal_fx_clock = 0.0;
         Camera.add_trauma(0.6);
         Audio.play("audio/hit.wav", 1.0);
@@ -200,10 +338,10 @@ script Match {
     // Three, two, one: shown as it runs, and kickoff when it runs out.
     fn count_down(dt: number) {
         this.countdown -= dt;
-        Ui.set_number(this.count_text, this.countdown - this.countdown % 1.0 + 1.0);
+        Ui.set_number(this.count_text, clamp(ceil(this.countdown), 1.0, 3.0));
         if this.countdown <= 0.0 {
             this.phase = Phase.Play;
-            this.kickoff_banner = Timer(2.0);
+            this.kickoff_banner = Timer(0.38);
             Audio.play("audio/hit.wav", 1.0);
         }
     }
@@ -237,13 +375,6 @@ script Match {
             if this.wind_left <= 0.0 {
                 Game.wind = 0.0;
             }
-        }
-    }
-
-    fn digit(shown: Entity, score: number) {
-        let clip = "d" + score % 10.0;
-        if Animation.clip(shown) != clip {
-            Animation.play(shown, clip);
         }
     }
 }

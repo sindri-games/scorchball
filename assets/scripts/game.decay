@@ -3,7 +3,7 @@
 
 // Where the match is: players joining and readying up, the countdown to
 // kickoff, and play.
-enum Phase { Lobby, Countdown, Play }
+enum Phase { Lobby, Countdown, Play, Result }
 
 // What a power-up's sign shows, and gives whoever walks into it.
 enum Power { Grow, Boost, Wind, Fire }
@@ -22,4 +22,5 @@ state Game {
     var menu_done: bool = false;
     // The title screen asked for a bot to play against.
     var versus_bot: bool = false;
+    var solo: bool = false;
 }

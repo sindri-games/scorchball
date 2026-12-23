@@ -11,13 +11,14 @@
 script Player {
     @export let slot: number = 1.0;
     @export let bot: bool = false;
+    @export let instant: bool = false;
     // How long a bot takes to notice what changed, and how far off it aims.
     @export let reaction: number = 0.22;
     @export let aim_noise: number = 0.7;
     @export let arrow: Prefab;
     @export let speed: number = 10.0;
     @export let sprint_speed: number = 1.45;
-    @export let sprint_animation_speed: number = 4.0;
+    @export let sprint_animation_speed: number = 1.8;
     @export let kick_speed: number = 22.0;
     @export let charged_kick: number = 34.0;
     @export let boost_kick: number = 36.0;
@@ -36,6 +37,7 @@ script Player {
     var team: number = 1.0;
     var skin: number = 0.0;
     var ready: bool = false;
+    var rematch_press: bool = false;
     var size: number = 1.75;
     var grow_timer = Timer(0.0);
     var boost_timer = Timer(0.0);
@@ -81,7 +83,8 @@ script Player {
         this.ball = Ball.on(World.find("Ball"));
         let marker = World.spawn_child(this.arrow, this.entity);
         Animation.play(marker, marker_clip());
-        if this.bot {
+        if this.bot || Game.solo || this.instant {
+            this.rematch_press = this.instant;
             this.ready = true;
             this.size = 1.0;
         }
@@ -90,9 +93,16 @@ script Player {
 
     fn update(dt: number) {
         let phase = Game.phase;
+        if phase == Phase.Result {
+            Physics.set_velocity(this.entity, 0.0, 0.0);
+            this.moving = false;
+            this.sprinting = false;
+            show();
+            return;
+        }
         if this.bot {
             think(dt, phase);
-        } else {
+        } else if !Game.solo {
             lobby(phase);
         }
         move(dt, phase);
@@ -122,6 +132,10 @@ script Player {
     }
 
     fn lobby(phase: Phase) {
+        if this.rematch_press {
+            this.rematch_press = false;
+            return;
+        }
         if !this.ready && (Gamepad.just_pressed(this.slot, "dpad_up") || Gamepad.just_pressed(this.slot, "dpad_down")) {
             this.skin = 1.0 - this.skin;
         }
@@ -133,6 +147,12 @@ script Player {
                 this.ready = false;
             }
         }
+    }
+
+    // In quick play the first connected pad can play without joining.
+    fn pad() -> number {
+        if Game.solo { return 0.0; }
+        return this.slot;
     }
 
     fn move(dt: number, phase: Phase) {
@@ -151,14 +171,28 @@ script Player {
             tx = this.want_x * pace;
             ty = this.want_y * pace;
         } else if this.ready && phase == Phase.Play {
-            var x: number = Gamepad.axis(this.slot, "left_x");
-            var y: number = Gamepad.axis(this.slot, "left_y");
-            if Gamepad.is_down(this.slot, "dpad_left") { x = -1.0; }
-            if Gamepad.is_down(this.slot, "dpad_right") { x = 1.0; }
-            if Gamepad.is_down(this.slot, "dpad_up") { y = -1.0; }
-            if Gamepad.is_down(this.slot, "dpad_down") { y = 1.0; }
+            var x: number = Gamepad.axis(pad(), "left_x");
+            var y: number = Gamepad.axis(pad(), "left_y");
+            if Gamepad.is_down(pad(), "dpad_left") { x = -1.0; }
+            if Gamepad.is_down(pad(), "dpad_right") { x = 1.0; }
+            if Gamepad.is_down(pad(), "dpad_up") { y = -1.0; }
+            if Gamepad.is_down(pad(), "dpad_down") { y = 1.0; }
+            var sprint = Gamepad.is_down(pad(), "left_bumper");
+            if Game.solo {
+                x += Input.Keyboard.axis("A", "D") + Input.Keyboard.axis("ArrowLeft", "ArrowRight");
+                y += Input.Keyboard.axis("W", "S") + Input.Keyboard.axis("ArrowUp", "ArrowDown");
+                sprint = sprint || Input.Keyboard.is_down("ShiftLeft");
+                if Pointer.is_down("Left") {
+                    x = Pointer.x - this.transform.position.x;
+                    y = this.transform.position.y - 1.1 - Pointer.y;
+                    sprint = Vec2(x, y).length > 3.0;
+                }
+                let length = max(1.0, Vec2(x, y).length);
+                x /= length;
+                y /= length;
+            }
             var pace: number = this.speed;
-            if Gamepad.is_down(this.slot, "left_bumper") && (abs(x) > 0.1 || abs(y) > 0.1) {
+            if sprint && (abs(x) > 0.1 || abs(y) > 0.1) {
                 pace = this.speed * this.sprint_speed;
                 this.sprinting = true;
             }
@@ -195,7 +229,9 @@ script Player {
             aim = this.aim;
             shot_charge = this.bot_shot_charge;
         } else {
-            if Gamepad.is_down(this.slot, "right_bumper") {
+            let holding = Gamepad.is_down(pad(), "right_bumper") || Gamepad.is_down(pad(), "south");
+            let released = Gamepad.just_released(pad(), "right_bumper") || Gamepad.just_released(pad(), "south");
+            if holding || (Game.solo && (Input.Keyboard.is_down("Space") || Pointer.is_down("Left"))) {
                 this.charge = min(1.0, this.charge + dt / this.charge_time);
                 this.charge_fx -= dt;
                 if this.charge > 0.12 && this.charge_fx <= 0.0 {
@@ -204,11 +240,21 @@ script Player {
                 }
                 return;
             }
-            if !Gamepad.just_released(this.slot, "right_bumper") { return; }
+            if !released && !(Game.solo && (Input.Keyboard.just_released("Space") || Pointer.just_released("Left"))) { return; }
             shot_charge = this.charge;
             this.charge = 0.0;
             this.charge_fx = 0.0;
-            aim = Vec2(Gamepad.axis(this.slot, "right_x"), -Gamepad.axis(this.slot, "right_y"));
+            aim = Vec2(Gamepad.axis(pad(), "right_x"), -Gamepad.axis(pad(), "right_y"));
+        }
+        if !this.bot && aim.length < 0.3 {
+            // A single button targets the opposing goal. Steer up or down to pick a corner.
+            var goal = 14.9;
+            if this.team == 2.0 { goal = -14.9; }
+            aim = Vec2(goal - this.transform.position.x, 1.1 - this.transform.position.y + clamp(this.vy * 0.18, -1.55, 1.55));
+            if Game.solo && Pointer.just_released("Left") {
+                let point = Vec2(Pointer.x - this.transform.position.x, Pointer.y - this.transform.position.y + 1.1);
+                if point.length > 1.2 { aim = point; }
+            }
         }
         // A stick barely pushed says nothing about direction: kick the way the
         // player faces instead.
@@ -222,6 +268,8 @@ script Player {
         if !this.boost_timer.done {
             force = this.boost_kick + (this.charged_boost_kick - this.boost_kick) * shot_charge;
         }
+        // A short gold window rewards timing, while a full hold still works.
+        if shot_charge >= 0.65 && shot_charge <= 0.88 { force += 14.0; }
         let kick = aim * force;
         this.ball.kick(kick, this.slot);
         this.aftertouch_timer = Timer(this.aftertouch_time);
@@ -238,7 +286,7 @@ script Player {
         }
         var pull = this.bot_curve;
         if !this.bot {
-            pull = Vec2(Gamepad.axis(this.slot, "right_x"), -Gamepad.axis(this.slot, "right_y"));
+            pull = Vec2(Gamepad.axis(pad(), "right_x"), -Gamepad.axis(pad(), "right_y"));
         }
         if pull.length < 0.2 { return; }
         let fade = this.aftertouch_timer.left / this.aftertouch_time;

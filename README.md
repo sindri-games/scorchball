@@ -1,44 +1,27 @@
 # Scorchball
 
-A couch football game for two to four players, each on their own pad. It is a
-port of an earlier Unity project, rebuilt as a Sindri project with its
-original pixel art, sounds and tuning.
-
-It is the **local-multiplayer genre showcase**: where playing together on one
-screen is proven. Gamepads, read by player slot, were added to Sindri for it.
-Scorchball is now moving beyond faithful prototype parity into a small complete
-game; its responsive Weave title screen is the first piece of that shell.
+First to three wins a night match on a rooftop football pitch. Play against
+a bot or bring two to four pads for a couch match on a single screen.
+Scorchball started as a Unity game and is Sindri’s local multiplayer showcase.
 
 ## Playing it
 
-The title screen offers **Play vs Bot** and **Local Multiplayer**. A mouse/touch
-can choose either button; A (South), Start, or Select on a pad enters the local
-lobby directly. Play vs Bot remembers the choice until the first human joins,
-then places one bot on the opposing side automatically.
-
-- **Join:** press A (South) or Start on your pad. The first pad to press is
-  player 1 (Blue, defending the left goal), the next is player 2 (Red,
-  defending the right), then 3 (Blue) and 4 (Red).
-- **Pick a player:** before readying, up and down on the d-pad switch between
-  the two characters.
-- **Ready:** Y (North). Press it again to take it back. When two players are
-  ready, a countdown runs to "Kickoff!". A player who joins mid-match readies
-  straight into play.
-- **Play:** the left stick (or d-pad) walks. Hold the left bumper while moving
-  to sprint; the player moves faster, the existing walk cycle runs at a
-  deliberately ridiculous speed, and grass flecks kick up at full pace. Touch
-  the ball to take it, even from someone else. Hold the right bumper to charge
-  a shot and release to kick where the right stick points, or the way you face
-  with the stick at rest. A quick tap is the ordinary kick. For a fraction of
-  a second after a shot, keep using the right stick to bend its path; the
-  influence fades quickly rather than steering the ball indefinitely. Hard
-  shots kick up flecks and shake the camera, and a near miss can clatter off a
-  goal post and rebound back into play. Repeated hard strikes also heat the
-  ordinary ball up: its flecks become more frequent until play calms down and it
-  cools again.
-- **Leave:** unplug the pad.
-- **Quick bot:** Select (Back/View) in the lobby still adds a bot to the side
-  with fewer players, one bot a side. It readies itself.
+- **Local multiplayer** — press A or Start on each pad to join. Odd slots
+  defend the blue goal on the left. Even slots defend red on the right.
+  Use D-pad up or down to change looks and Y to ready up. A countdown starts
+  when two are ready. Select adds a bot in the lobby. B returns to the menu.
+- **Play vs Bot** — click or tap the button, press Enter or press X on a pad.
+  You play Blue. On a keyboard use WASD or arrows to move, left Shift to
+  sprint and Space to shoot. With a mouse or touch, hold to run toward a
+  spot, drag to aim and release to shoot.
+- **On the pitch** — move with the left stick or D-pad, hold LB to sprint
+  and run into the ball to take it. Tap A or RB to shoot toward goal.
+  Hold and release in the gold zone for extra power. Aim manually with
+  the right stick and keep steering briefly after a shot to bend it.
+  Use the boards to bank a shot around a defender.
+- **Next round** — press Y or R to rematch with the same players. A, Start,
+  Enter or a tap returns to the menu. Escape leaves a match. Players can
+  join during play and ready up with Y. Unplugging a pad removes its player.
 
 A bot looks at the pitch about four times a second and acts on what it saw,
 so it reacts a little late and its shots are a little off, as a person's are.
@@ -52,10 +35,8 @@ are shared with human players. They do not read the scorch meter or predict
 post rebounds; those simply happen through normal play. Bots still do not pass,
 pick up power-ups on purpose, or vary in difficulty.
 
-Across a goal line between the posts is a goal; off the pitch anywhere else is
-out, and the ball comes back to the centre spot. A goal keeps the existing
-camera hit and now showers the players with a short celebration burst while the
-GOAL callout is on screen.
+The ball rebounds from posts and boards. After a goal the ball returns to
+the centre spot, the crowd on the scoring side jumps and the stands light up.
 
 ## Power-ups
 
@@ -86,7 +67,7 @@ There is no game code. The game is `assets/`:
 - `scripts/player.decay`: walking, sprinting, skins, readying, charged kicking,
   short-lived aftertouch, growing and burning, and the player-like bot brain.
 - `scripts/ball.decay`: possession, kicks, aftertouch, accumulating shot heat,
-  hard-shot feedback, goal-post rebounds, fire, goals and out of bounds.
+  hard-shot feedback, goal-post rebounds, fire, goals and bank shots.
 - `scripts/powerup.decay`: a signpost falling, landing, and what it gives.
 
 It uses, with no Rust of its own: pads read by **player slot** (`Gamepad`),
@@ -139,8 +120,11 @@ pieces a host uses.
 
 ## Art and sound
 
-The sprites and the two sound effects are from the original Unity project.
-`art/README.md` says how the textures were assembled from it.
+The title illustration and arena in `assets/art/` are generated artwork.
+The new player sheets, pitch markings, goals and match graphics are original
+vector drawings rendered to sprites. The crowd shader animates individual
+fans and camera flashes. The power-up signs, shadows and two sound effects
+come from the Unity project. See `art/README.md` for the original textures.
 
 ## Development
 

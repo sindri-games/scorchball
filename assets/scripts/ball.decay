@@ -32,15 +32,24 @@ script Ball {
     var heat: number = 0.0;
     var heat_clock: number = 0.0;
     var aftertouch_slot: number = 0.0;
+    var trail: Entity = null;
+    var meter: Entity = null;
+    var fill: Entity = null;
+    var steal_lock = Timer(0.0);
     var zone: Entity = null;
 
     fn start() {
+        this.trail = World.find("Tail");
+        this.meter = World.find("Gauge");
+        this.fill = World.find("Power");
         this.zone = World.find("Ball Ring");
         Game.holder = 0.0;
     }
 
     fn update(dt: number) {
         if Game.phase != Phase.Play {
+            this.fire_left = 0.0;
+            this.kicker = null;
             // Waiting at the centre spot for kickoff.
             reset();
             return;
@@ -56,6 +65,7 @@ script Ball {
         burn(dt);
         scorch(dt);
         scored();
+        feedback();
         mark();
     }
 
@@ -63,6 +73,7 @@ script Ball {
     // shot for a moment.
     fn kick(velocity: Vec2, slot: number) {
         this.velocity = velocity;
+        this.steal_lock = Timer(0.0);
         this.kicker = this.holder;
         this.kicked_ago = 0.0;
         this.holder = null;
@@ -101,11 +112,12 @@ script Ball {
             let distance = offset.length;
             // The one who just kicked it does not take it straight back.
             let fresh = player == this.kicker && this.kicked_ago < 0.3;
-            if distance < this.reach * scale && player != this.holder && !fresh {
+            if distance < this.reach * scale && player != this.holder && !fresh && this.steal_lock.done && Player.on(player).ready {
                 if this.fire_left > 0.0 {
                     bounce(player, offset, distance);
                 } else {
                     this.holder = player;
+                    this.steal_lock = Timer(0.23);
                     this.aftertouch_slot = 0.0;
                     this.velocity = Vec2(0.0, 0.0);
                     Audio.play("audio/run.wav", 0.5);
@@ -184,32 +196,51 @@ script Ball {
         } else if abs(y) < this.mouth && x < -this.goal_line {
             GoalScored.emit(2.0);
             reset();
-        } else if abs(x) >= this.goal_line && abs(y) < this.mouth + this.post_radius {
-            hit_post();
-        } else if abs(x) > this.goal_line + 0.6 || y > 6.4 || y < -6.6 {
-            reset();
+        } else if abs(x) >= this.goal_line {
+            rebound(abs(y) < this.mouth + this.post_radius);
+        } else if abs(y) >= 6.45 {
+            this.transform.position.y = clamp(y, -6.42, 6.42);
+            this.velocity.y *= -0.9;
+            if abs(this.velocity.y) > 3.0 {
+                Audio.play("audio/hit.wav", 0.35);
+                Effects.burst(this.entity);
+            }
+            this.aftertouch_slot = 0.0;
         }
     }
 
-    fn hit_post() {
+    fn rebound(post: bool) {
         let speed = this.velocity.length;
         this.aftertouch_slot = 0.0;
+        if this.holder != null {
+            this.holder = null;
+            this.velocity = Vec2(8.0, 0.0);
+            this.steal_lock = Timer(0.22);
+            Game.holder = 0.0;
+        }
+        var bounce = 0.90;
+        if post { bounce = 0.72; }
         if this.transform.position.x > 0.0 {
             this.transform.position.x = this.goal_line - 0.02;
-            this.velocity.x = -abs(this.velocity.x) * 0.72;
+            this.velocity.x = -abs(this.velocity.x) * bounce;
         } else {
             this.transform.position.x = 0.02 - this.goal_line;
-            this.velocity.x = abs(this.velocity.x) * 0.72;
+            this.velocity.x = abs(this.velocity.x) * bounce;
         }
         // Glancing shots keep some vertical motion, so posts create useful
         // rebounds instead of reflecting every miss straight backwards.
-        this.velocity.y *= 0.82;
+        if !post && speed < 3.0 { return; }
+        if post { this.velocity.y *= 0.82; }
         Effects.burst(this.entity);
         Audio.play("audio/hit.wav", min(1.0, 0.45 + speed / 45.0));
         Camera.add_trauma(min(0.5, 0.12 + speed / 70.0));
     }
 
     fn reset() {
+        this.steal_lock = Timer(0.0);
+        World.set_active(this.meter, false);
+        World.set_active(this.fill, false);
+        World.set_active(this.trail, false);
         this.transform.position.x = 0.0;
         this.transform.position.y = 0.0;
         this.velocity = Vec2(0.0, 0.0);
@@ -219,6 +250,27 @@ script Ball {
         this.aftertouch_slot = 0.0;
         Game.holder = 0.0;
         mark();
+    }
+
+    fn feedback() {
+        let pos = this.transform.position;
+        let speed = this.velocity.length;
+        World.set_active(this.trail, speed > 4.0);
+        if speed > 4.0 {
+            let length = min(4.0, speed * 0.115);
+            let dir = this.velocity.normalized;
+            this.trail.transform.position = pos - Vec3(dir.x, dir.y, 0.1) * (length * 0.5);
+            this.trail.transform.scale = Vec3(length, 0.82, 1.0);
+            this.trail.transform.rotation_z = atan2(dir.y, dir.x);
+        }
+        var charge = 0.0;
+        if this.holder != null { charge = Player.on(this.holder).charge; }
+        World.set_active(this.meter, charge > 0.0);
+        World.set_active(this.fill, charge > 0.0);
+        if charge > 0.0 {
+            this.meter.transform.position = pos + Vec3(0.0, -0.94, 0.1);
+            this.fill.transform.position = this.meter.transform.position + Vec3(2.5 * (charge - 0.5), 0.0, 0.1);
+        }
     }
 
     // The ring under the ball says whose it is.
