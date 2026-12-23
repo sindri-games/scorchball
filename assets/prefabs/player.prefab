@@ -27,7 +27,7 @@
       },
       "components": {
         "sindri.sprite": {
-          "texture": "textures/players.png#ginger-idle-rd",
+          "texture": "art/runners.png#ginger-idle-rd",
           "layer": 5
         },
         "sindri.animation.sprite": {

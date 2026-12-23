@@ -42,6 +42,7 @@ script PowerUp {
     }
 
     fn update(dt: number) {
+        if Game.phase != Phase.Play { return; }
         if this.landed < 0.0 {
             fall(dt);
             return;

@@ -10,7 +10,7 @@
       "transform_3d": {
         "position": [
           0,
-          0.48,
+          0.57,
           0.02
         ],
         "rotation": [
@@ -20,14 +20,14 @@
           1
         ],
         "scale": [
-          0.25,
-          0.25,
+          0.46,
+          0.28,
           1
         ]
       },
       "components": {
         "sindri.sprite": {
-          "texture": "textures/arrows.png#p1",
+          "texture": "art/tags.png#p1",
           "layer": 7
         },
         "sindri.animation.sprite": {

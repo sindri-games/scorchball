@@ -342,3 +342,107 @@ fn a_fireball_sets_an_opponent_running_wild() {
         "the fire went out"
     );
 }
+
+#[test]
+fn three_goals_end_the_game_and_the_same_pads_can_rejoin() {
+    let mut run = kicked_off();
+    assert!(walk_to(&mut run, RED, 2.0, [7.0, -5.0], 180));
+    for goal in 1_u8..=3 {
+        assert!(walk_to(&mut run, BLUE, 1.0, [0.0, 0.0], 160));
+        assert!(walk_to(&mut run, BLUE, 1.0, [8.0, 0.0], 120));
+        tap(&mut run, BLUE, GamepadButton::South);
+        steps(&mut run, 52);
+        assert!((run.board("score_blue") - f32::from(goal)).abs() < 0.01);
+    }
+    assert!((run.board("phase") - 3.0).abs() < 0.01);
+    steps(&mut run, 45);
+    tap(&mut run, BLUE, GamepadButton::South);
+    steps(&mut run, 6);
+    assert!(run.tagged("player").is_empty());
+    assert!(run.board("score_blue").abs() < 0.01);
+    tap(&mut run, BLUE, GamepadButton::South);
+    tap(&mut run, RED, GamepadButton::South);
+    steps(&mut run, 3);
+    assert_eq!(run.tagged("player").len(), 2);
+}
+
+#[test]
+fn winner_can_request_an_immediate_rematch() {
+    let mut run = kicked_off();
+    let ball = run.entity("ball").unwrap();
+    for _ in 0..3 {
+        run.world
+            .get_mut(ball)
+            .unwrap()
+            .transform_3d
+            .as_mut()
+            .unwrap()
+            .position[0] = -15.1;
+        steps(&mut run, 4);
+    }
+    assert!((run.board("score_red") - 3.0).abs() < 0.01);
+    steps(&mut run, 50);
+    tap(&mut run, RED, GamepadButton::North);
+    steps(&mut run, 240);
+    assert_eq!(run.tagged("player").len(), 2);
+    assert!(run.board("score_red").abs() < 0.01);
+    assert!((run.board("phase") - 2.0).abs() < 0.01);
+}
+
+#[test]
+fn a_timed_shot_banks_off_the_boards() {
+    let mut run = kicked_off();
+    assert!(walk_to(&mut run, BLUE, 1.0, [0.0, 0.0], 120));
+    let ball = run.entity("ball").unwrap();
+    run.axis(BLUE, GamepadAxis::RightY, -1.0);
+    run.button(BLUE, GamepadButton::South, true);
+    steps(&mut run, 38);
+    assert!(run.world.is_active(run.entity("gauge").unwrap()));
+    run.button(BLUE, GamepadButton::South, false);
+    steps(&mut run, 5);
+    assert!(run.position(ball)[1] > 2.3);
+    assert!(run.world.is_active(run.entity("tail").unwrap()));
+    steps(&mut run, 8);
+    let high = run.position(ball)[1];
+    steps(&mut run, 4);
+    let low = run.position(ball)[1];
+    assert!(high > 4.0 && low < high && low > 1.0, "{high} then {low}");
+}
+
+#[test]
+fn solo_from_the_title_needs_no_controller() {
+    use sindri_platform::Key;
+    let mut run = Run::open().unwrap();
+    steps(&mut run, 4);
+    run.key(Key::Enter, true);
+    step(&mut run);
+    run.key(Key::Enter, false);
+    steps(&mut run, 114);
+    assert_eq!(run.tagged("player").len(), 2);
+    let blue = player(&run, 1.0);
+    let start = run.position(blue)[0];
+    run.key(Key::D, true);
+    steps(&mut run, 12);
+    assert!(run.position(blue)[0] > start + 0.5);
+}
+
+#[test]
+fn four_players_can_share_two_sides_and_one_pitch() {
+    let mut run = Run::open().unwrap();
+    steps(&mut run, 4);
+    for pad in [10, 20, 30, 40] {
+        run.connect(pad);
+        tap(&mut run, pad, GamepadButton::South);
+    }
+    for pad in [10, 20, 30, 40] {
+        tap(&mut run, pad, GamepadButton::North);
+    }
+    steps(&mut run, 230);
+    assert_eq!(run.tagged("player").len(), 4);
+    assert!((run.board("phase") - 2.0).abs() < 0.01);
+    for (first, second, side) in [(1.0, 3.0, -1.0), (2.0, 4.0, 1.0)] {
+        let [x, y] = run.position(player(&run, first));
+        let [xx, yy] = run.position(player(&run, second));
+        assert!(x * side > 0.0 && xx * side > 0.0 && (yy - y).abs() > 2.0);
+    }
+}
