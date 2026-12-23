@@ -53,10 +53,17 @@ fn player(run: &Run, slot: f32) -> EntityId {
 
 /// Two pads join and ready up, and the countdown runs out.
 fn kicked_off() -> Run {
+    kickoff_mode(0)
+}
+
+fn kickoff_mode(mode: usize) -> Run {
     let mut run = Run::open().expect("the project opens");
     steps(&mut run, 5);
     run.connect(BLUE);
     run.connect(RED);
+    for _ in 0..mode {
+        tap(&mut run, BLUE, GamepadButton::RightBumper);
+    }
     tap(&mut run, BLUE, GamepadButton::South);
     tap(&mut run, RED, GamepadButton::South);
     tap(&mut run, BLUE, GamepadButton::North);
@@ -507,7 +514,7 @@ fn chaos_rotates_for_both_players_and_leaves_classic_clean() {
     step(&mut run);
     run.key(Key::Escape, false);
     steps(&mut run, 5);
-    tap(&mut run, BLUE, GamepadButton::RightBumper);
+    tap(&mut run, BLUE, GamepadButton::LeftBumper);
     tap(&mut run, BLUE, GamepadButton::West);
     steps(&mut run, 140);
     assert!(!run.world.is_active(clock));
@@ -540,5 +547,101 @@ fn touch_settings_carry_into_solo_play() {
         run.world.get(blue).unwrap().components["sindri.script"]["properties"]["character"]
             .as_f64(),
         Some(1.0)
+    );
+}
+
+fn goal_line(run: &mut Run, ball: &str, x: f32) {
+    let id = run.entity(ball).unwrap();
+    let transform = run
+        .world
+        .get_mut(id)
+        .unwrap()
+        .transform_3d
+        .as_mut()
+        .unwrap();
+    transform.position[0] = x;
+    transform.position[1] = 0.0;
+}
+
+#[test]
+fn multiball_has_independent_carriers_and_shots() {
+    let mut run = kickoff_mode(2);
+    let north = run.entity("ball-north").unwrap();
+    let south = run.entity("ball-south").unwrap();
+    assert!(walk_to(&mut run, BLUE, 1.0, [0.0, 3.8], 180));
+    assert!(walk_to(&mut run, RED, 2.0, [0.0, -3.8], 180));
+    assert!(walk_to(&mut run, BLUE, 1.0, [3.0, 3.8], 90));
+    assert!(walk_to(&mut run, RED, 2.0, [-3.0, -3.8], 90));
+    assert!(run.position(north)[0] > 2.0);
+    assert!(run.position(south)[0] < -2.0);
+    run.axis(BLUE, GamepadAxis::RightX, 1.0);
+    tap(&mut run, BLUE, GamepadButton::South);
+    steps(&mut run, 15);
+    assert!(run.position(north)[0] > 6.0);
+    assert!(run.position(south)[0] > -5.0);
+    assert!(at_centre(run.position(run.entity("ball").unwrap())));
+}
+
+#[test]
+fn multiball_caps_simultaneous_goals_at_three() {
+    let mut run = kickoff_mode(2);
+    for _ in 0..2 {
+        goal_line(&mut run, "ball", 15.5);
+        goal_line(&mut run, "ball-north", 15.5);
+        steps(&mut run, 3);
+    }
+    assert!((run.board("score_blue") - 3.0).abs() < 0.01);
+    assert!((run.board("phase") - 3.0).abs() < 0.01);
+}
+
+#[test]
+fn bomb_ball_only_penalizes_a_carrier() {
+    let mut run = kickoff_mode(3);
+    assert!(walk_to(&mut run, BLUE, 1.0, [0.0, 0.0], 180));
+    assert!(walk_to(&mut run, BLUE, 1.0, [-3.0, 0.0], 90));
+    steps(&mut run, 365);
+    assert!((run.board("score_red") - 1.0).abs() < 0.01);
+    assert!(walk_to(&mut run, BLUE, 1.0, [0.0, 0.0], 180));
+    steps(&mut run, 330);
+    assert!(run.world.is_active(run.entity("rule-clock").unwrap()));
+    run.axis(BLUE, GamepadAxis::RightY, 1.0);
+    tap(&mut run, BLUE, GamepadButton::South);
+    run.axis(BLUE, GamepadAxis::LeftX, -1.0);
+    steps(&mut run, 50);
+    assert!((run.board("score_red") - 1.0).abs() < 0.01);
+    assert!(at_centre(run.position(run.entity("ball").unwrap())));
+}
+
+#[test]
+fn tournament_rotates_modes_and_restarts_after_a_decider() {
+    let mut run = kickoff_mode(4);
+    let series = run.entity("series").unwrap();
+    for (round, end) in [15.5, -15.5, 15.5, -15.5, 15.5].into_iter().enumerate() {
+        assert_eq!(run.tagged("player").len(), 2);
+        assert!((run.board("phase") - 2.0).abs() < 0.01);
+        assert_eq!(
+            run.world.is_active(run.entity("ball-north").unwrap()),
+            matches!(round, 1 | 4)
+        );
+        assert_eq!(run.world.is_active(run.entity("bomb").unwrap()), round == 2);
+        assert_eq!(
+            run.world.is_active(run.entity("rule-clock").unwrap()),
+            round == 3
+        );
+        for _ in 0..3 {
+            goal_line(&mut run, "ball", end);
+            steps(&mut run, 3);
+        }
+        steps(&mut run, 390);
+    }
+    assert!((run.board("phase") - 3.0).abs() < 0.01);
+    let score = &run.world.get(series).unwrap().components["sindri.text"]["text"];
+    assert_eq!(score, "CUP    3 - 2");
+    tap(&mut run, BLUE, GamepadButton::North);
+    steps(&mut run, 240);
+    assert!((run.board("phase") - 2.0).abs() < 0.01);
+    assert_eq!(
+        run.world.get(series).unwrap().components["sindri.text"]["text"],
+        "CUP    0 - 0"
     );
 }

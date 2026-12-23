@@ -14,7 +14,10 @@ script Title {
             Cup.venue = (Cup.venue + venues.length - 1.0) % venues.length;
         }
         if Ui.is_pressed(World.find("Rules")) || Gamepad.just_pressed(0.0, "right_bumper") || Input.Keyboard.just_pressed("C") {
-            Cup.chaos = !Cup.chaos;
+            Party.choice = (Party.choice + 1.0) % 5.0;
+        }
+        if Gamepad.just_pressed(0.0, "left_bumper") || Input.Keyboard.just_pressed("Z") {
+            Party.choice = (Party.choice + 4.0) % 5.0;
         }
         if Ui.is_pressed(World.find("Striker")) || Gamepad.just_pressed(0.0, "dpad_down") || Input.Keyboard.just_pressed("ArrowDown") {
             Cup.pick = (Cup.pick + 1.0) % roster.length;
@@ -25,10 +28,13 @@ script Title {
         for i in 0..roster.length {
             World.set_active(World.find("Preview" + i), Cup.pick == i);
         }
-        var mode = "CLASSIC";
-        if Cup.chaos { mode = "CHAOS"; }
+        let mode = mode_name(Party.choice);
+        var goal = "FIRST TO 3";
+        if Party.choice == SERIES { goal = "BEST OF 5"; }
+        if Party.choice == BOMB { goal = "DROP IT BEFORE ZERO"; }
+        Ui.set_text(World.find("Title Footnote"), "X   SOLO     /     A   LOCAL     /     " + goal);
         Ui.set_text(World.find("VenueLabel"), "<   ARENA    /    " + venues[Cup.venue] + "   >");
-        Ui.set_text(World.find("RulesLabel"), "MODE    /    " + mode + "     (RB or C)");
+        Ui.set_text(World.find("RulesLabel"), "Z · LB   <   " + mode + "   >   RB · C");
         Ui.set_text(World.find("StrikerLabel"), "P1    /    " + roster[Cup.pick] + "    /    UP or DOWN");
     }
 
@@ -54,6 +60,8 @@ script Title {
     }
 
     fn begin() {
+        Party.mode = Party.choice;
+        if Party.choice == SERIES { Party.mode = round_mode(); }
         Game.menu_done = true;
         World.despawn(this.entity);
     }

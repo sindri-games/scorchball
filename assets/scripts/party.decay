@@ -1,0 +1,44 @@
+// The title selection is stable through a series. Only the active round
+// and its venue change between matches.
+shared const CLASSIC: number = 0.0;
+shared const CHAOS: number = 1.0;
+shared const MULTI: number = 2.0;
+shared const BOMB: number = 3.0;
+shared const SERIES: number = 4.0;
+shared const FUSE: number = 6.0;
+
+state Party {
+    var choice: number = 0.0;
+    var mode: number = 0.0;
+    var blue_wins: number = 0.0;
+    var red_wins: number = 0.0;
+    var fuse: number = 0.0;
+    var exploded: bool = false;
+}
+
+shared fn mode_name(mode: number) -> String {
+    let names = ["CLASSIC", "CHAOS", "MULTIBALL", "BOMB BALL", "TOURNAMENT"];
+    return names[mode];
+}
+
+shared fn round_index() -> number {
+    return Party.blue_wins + Party.red_wins;
+}
+
+shared fn series_over() -> bool {
+    return max(Party.blue_wins, Party.red_wins) >= 3.0;
+}
+
+shared fn round_mode() -> number {
+    let schedule = [CLASSIC, MULTI, BOMB, CHAOS, MULTI];
+    return schedule[min(4.0, round_index())];
+}
+
+shared fn mode_tip() -> String {
+    if Party.mode == MULTI { return "MULTIBALL     /     THREE BALLS IN PLAY"; }
+    if Party.mode == BOMB {
+        if Party.fuse > 0.0 { return "PASS OR SHOOT!     /     " + Party.fuse.fixed(1) + "s"; }
+        return "BOMB BALL     /     HOLD AT ZERO AND RIVALS SCORE";
+    }
+    return mode_name(Party.mode) + "     /     FIRST TO 3";
+}

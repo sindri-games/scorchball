@@ -12,7 +12,7 @@ the three settings on the title screen or use these shortcuts.
 | Choice | Gamepad | Keyboard |
 | --- | --- | --- |
 | Arena | D-pad left or right | Left or right arrow |
-| Classic or Chaos | RB | C |
+| Match mode | LB or RB | Z or C |
 | Player 1 | D-pad up or down | Up or down arrow |
 
 Rooftop, Sunset Bay, Inferno, Frost Lake and Temple all have the same
@@ -24,6 +24,21 @@ Turbo Run (faster players), Super Bounce (less ball friction and livelier
 banks), Rocket Shots (harder kicks) and Giant League (everyone grows).
 The cycle repeats, with power-ups dropping every four seconds after the
 first drop. Classic keeps the usual power-up timing and physics.
+
+**Multiball** puts three balls on the pitch. Carry one at a time. Each ball
+has its own possession ring, charge meter and aftertouch. A scored ball
+returns to its starting lane while the other two stay live.
+
+**Bomb Ball** starts a six-second fuse on first touch. Steals and passes
+keep it ticking. Hold the ball at zero and the other side gets a point.
+A loose ball explodes harmlessly. A normal goal still counts and resets
+the fuse. Bomb Ball and Multiball both play without power-ups.
+
+**Tournament** is a best-of-five series starting at your selected arena.
+Win three goals to take a match and three matches to take the cup. The
+arena advances after each match. Play Classic, Multiball, Bomb Ball,
+Chaos and a Multiball decider as needed. Players keep their strikers
+between matches. A rematch after the final starts a new series.
 
 ## Playing it
 
