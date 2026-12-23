@@ -26,7 +26,11 @@
 
 **Playing together?** Choose **Local Multiplayer**. Press **A** or **Start** on each controller to join. P1 and P3 defend the blue goal on the left. P2 and P4 defend red on the right. Pick a striker with **↑ ↓** and press **Y** when ready. The countdown starts as soon as two players are ready.
 
-**Playing solo?** Choose **Play vs Bot** with **X**, **Enter** or a tap. On a phone, turn sideways for a bigger pitch. Drag to run, aim at a spot and release to shoot.
+**Playing solo?** Choose **Play vs Bot** with **X**, **Enter** or a tap. On desktop, you can also hold the mouse button to run toward the cursor and release to shoot.
+
+**On a phone or tablet**, turn to landscape and tap **Play vs Bot**. Drag your left thumb to steer. Hold the blue chevrons to sprint. Tap the gold ball for a quick shot or hold to charge and release on gold. The arrow returns to the title. After a match, tap the left half to play again or the right half for the menu.
+
+The mobile browser build requests a landscape lock. Where the browser declines, rotating upright pauses play until you turn back. Local multiplayer still uses controllers.
 
 | On the pitch | Controller | Solo keyboard |
 | --- | --- | --- |
@@ -129,6 +133,8 @@ git -C ../sindri-engine checkout "$(cat .sindri-engine)"
 cargo run -q --manifest-path ../sindri-engine/Cargo.toml -p decay-lsp -- --check .
 cargo run -q --manifest-path ../sindri-engine/Cargo.toml -p sindri-cli -- project check .
 ```
+
+To reproduce the Pages export, run `python3 tools/export_web.py dist --base /scorchball/` with the pinned `sindri-export` on your path. Add the browser player to `dist/pkg` as in [CI](.github/workflows/ci.yml). The page selects a mobile or desktop scene at startup. Both use the same WebAssembly player.
 
 Use `python3 tools/pin_engine.py <commit>` to update the engine revision and Cargo dependencies together. Pull requests run against the pin. Merges to `main` deploy to [GitHub Pages](https://sindri-games.github.io/scorchball/). A nightly build checks compatibility with the engine’s latest `main`.
 

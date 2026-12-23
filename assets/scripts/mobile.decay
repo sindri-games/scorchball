@@ -1,0 +1,55 @@
+// The browser export selects the mobile scene before play. A narrow window
+// or a desktop touch screen alone never enables these controls.
+state Mobile {
+    var enabled: bool = false;
+    var shooting: bool = false;
+    var released: bool = false;
+    var sprinting: bool = false;
+}
+
+shared fn pad_button(button: Entity, x: number, y: number, size: number) -> bool {
+    button.transform.position = Vec3(x, y, 0.0);
+    let down = Ui.is_held(button);
+    var diameter = size;
+    if down { diameter *= 0.91; }
+    button.transform.scale = Vec3(diameter, diameter, 1.0);
+    return down;
+}
+
+shared fn mobile_controls() -> bool {
+    let playing = Game.solo && (Game.phase == Phase.Countdown || Game.phase == Phase.Play);
+    let ring = World.find("Stick Base");
+    let thumb = World.find("Thumb");
+    let shoot = World.find("Shoot");
+    let sprint = World.find("Sprint");
+    let exit = World.find("Exit Match");
+    World.set_active(ring, playing);
+    World.set_active(thumb, playing);
+    World.set_active(shoot, playing);
+    World.set_active(sprint, playing);
+    World.set_active(exit, playing);
+    Mobile.released = false;
+    if !playing {
+        Mobile.shooting = false;
+        Mobile.sprinting = false;
+        return false;
+    }
+
+    let edge = Viewport.aspect;
+    // On tablets the pitch fills more of the width. Tuck the pads into
+    // the bottom strip instead of covering the penalty areas.
+    let scale = clamp(edge / 2.1, 0.75, 1.0);
+    ring.transform.scale = Vec3(0.52, 0.52, 1.0) * scale;
+    thumb.transform.scale = Vec3(0.255, 0.255, 1.0) * scale;
+    var origin = Vec2(0.39 * scale - edge, 0.40 * scale - 1.0);
+    if Stick.held { origin = Stick.anchor; }
+    let knob = origin + Vec2(Stick.x, -Stick.y) * (0.145 * scale);
+    ring.transform.position = Vec3(origin.x, origin.y, 0.0);
+    thumb.transform.position = Vec3(knob.x, knob.y, 0.0);
+    let down = pad_button(shoot, edge - 0.33 * scale, 0.38 * scale - 1.0, 0.435 * scale);
+    Mobile.released = !down && (Mobile.shooting || Ui.is_pressed(shoot));
+    Mobile.shooting = down;
+    Mobile.sprinting = pad_button(sprint, edge - 0.74 * scale, 0.26 * scale - 1.0, 0.33 * scale);
+    pad_button(exit, 0.205 * scale - edge, 1.0 - 0.19 * scale, 0.205 * scale);
+    return Ui.is_pressed(exit);
+}

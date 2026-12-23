@@ -5,6 +5,7 @@
 // The phase is on the board for everyone, as `Game.phase`. The title screen
 // chooses local or bot play without owning gameplay.
 script Match {
+    @export let mobile: bool = false;
     var cards_visible: bool = false;
     var shown_mode: number = -1.0;
     @export let player: Prefab;
@@ -38,6 +39,7 @@ script Match {
     var goal_text: Entity = null;
 
     fn start() {
+        Mobile.enabled = this.mobile;
         frame();
         this.hint = World.find("Hint");
         this.count_text = World.find("Countdown");
@@ -88,6 +90,10 @@ script Match {
 
     fn update(dt: number) {
         if this.last_aspect != Viewport.aspect { frame(); }
+        if Mobile.enabled && mobile_controls() {
+            open_menu();
+            return;
+        }
         party_display();
         lobby_cards();
         portrait();
@@ -122,7 +128,8 @@ script Match {
                 if this.ending.done { rematch(); }
                 return;
             }
-            if this.ending.done && (Gamepad.just_pressed(0.0, "north") || Input.Keyboard.just_pressed("R")) {
+            let play_again = Mobile.enabled && Pointer.just_pressed("Left") && Pointer.overlay_x < 0.0;
+            if this.ending.done && (Gamepad.just_pressed(0.0, "north") || Input.Keyboard.just_pressed("R") || play_again) {
                 rematch();
                 return;
             }
@@ -207,6 +214,8 @@ script Match {
         Ui.set_number(World.find("Red Score"), Game.score_red);
         if result && Party.choice == SERIES && !series_over() {
             Ui.set_text(this.hint, "UP NEXT     /     " + mode_name(round_mode()));
+        } else if result && Mobile.enabled {
+            Ui.set_text(this.hint, "<   TAP LEFT TO REMATCH        TAP RIGHT FOR MENU   >");
         } else if result {
             Ui.set_text(this.hint, "Y  /  R    REMATCH          A  /  TAP  /  ENTER    MENU");
         } else if this.phase == Phase.Lobby {
@@ -220,7 +229,11 @@ script Match {
         } else if Party.mode == MULTI || Party.mode == BOMB {
             Ui.set_text(this.hint, mode_tip());
         } else if Game.solo {
-            Ui.set_text(this.hint, "WASD   MOVE     SPACE   SHOOT     /     DRAG TO RUN   •   RELEASE TO SHOOT");
+            if Mobile.enabled {
+                Ui.set_text(this.hint, "DRAG TO MOVE    >> SPRINT    HOLD TO SHOOT");
+            } else {
+                Ui.set_text(this.hint, "WASD   MOVE     SPACE   SHOOT     /     DRAG TO RUN   •   RELEASE TO SHOOT");
+            }
         } else {
             Ui.set_text(this.hint, "A   SHOOT     HOLD FOR GOLD     LB   SPRINT     RIGHT STICK   AIM");
         }
@@ -282,8 +295,7 @@ script Match {
         return "CHAOS    /    " + rules[Cup.rule] + "    /    " + ceil(Cup.remaining) + "s";
     }
 
-    // Keep the complete pitch on screen and use the space around it for
-    // instructions at phone size. Landscape has room for the stadium ribbon.
+    // Narrow desktop windows still use the stacked layout.
     fn portrait() {
         let narrow = Viewport.aspect < 0.8;
         World.set_active(this.hint, !narrow);

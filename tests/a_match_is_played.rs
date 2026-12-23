@@ -834,3 +834,141 @@ fn a_pass_keeps_the_original_bomb_deadline() {
     steps(&mut run, 70);
     assert!((run.board("score_red") - 1.0).abs() < 0.01);
 }
+
+fn solo_on_device(mobile: bool) -> Run {
+    use sindri_platform::Key;
+    let mut run = Run::open().unwrap();
+    let game = run.entity("match").unwrap();
+    run.world
+        .get_mut(game)
+        .unwrap()
+        .components
+        .get_mut("sindri.script")
+        .unwrap()["properties"]["mobile"] = mobile.into();
+    steps(&mut run, 4);
+    run.key(Key::Enter, true);
+    step(&mut run);
+    run.key(Key::Enter, false);
+    steps(&mut run, 118);
+    run
+}
+
+#[test]
+fn desktop_touch_does_not_reveal_mobile_controls() {
+    use sindri_platform::InputEvent;
+    let mut run = solo_on_device(false);
+    run.input.apply(InputEvent::TouchStarted {
+        id: 1,
+        x: 170.0,
+        y: 550.0,
+    });
+    step(&mut run);
+    for id in [
+        "mobile-stick",
+        "mobile-thumb",
+        "mobile-shoot",
+        "mobile-sprint",
+        "mobile-exit",
+    ] {
+        assert!(!run.world.is_active(run.entity(id).unwrap()));
+    }
+}
+
+#[test]
+fn mobile_can_steer_and_charge_independently() {
+    use sindri_platform::InputEvent;
+    let mut run = solo_on_device(true);
+    let blue = player(&run, 1.0);
+    let ball = run.entity("ball").unwrap();
+    let [bx, by] = run.position(blue);
+    let pos = &mut run
+        .world
+        .get_mut(ball)
+        .unwrap()
+        .transform_3d
+        .as_mut()
+        .unwrap()
+        .position;
+    pos[0] = bx;
+    pos[1] = by - 1.1;
+    steps(&mut run, 2);
+    assert!((run.board("holder") - 1.0).abs() < 0.01);
+    let [x, y] = run.on_screen(run.entity("mobile-shoot").unwrap()).unwrap();
+    run.input.apply(InputEvent::TouchStarted {
+        id: 1,
+        x: 140.0,
+        y: 550.0,
+    });
+    step(&mut run);
+    run.input.apply(InputEvent::TouchMoved {
+        id: 1,
+        x: 235.0,
+        y: 550.0,
+    });
+    run.input.apply(InputEvent::TouchStarted { id: 2, x, y });
+    steps(&mut run, 12);
+    assert!(run.position(blue)[0] > bx + 0.5);
+    assert!(run.world.is_active(run.entity("gauge").unwrap()));
+    run.input.apply(InputEvent::TouchEnded { id: 1 });
+    steps(&mut run, 4);
+    assert!((run.board("holder") - 1.0).abs() < 0.01);
+    run.input.apply(InputEvent::TouchEnded { id: 2 });
+    steps(&mut run, 5);
+    assert!(run.board("holder").abs() < 0.01);
+    assert!(run.position(ball)[0] > run.position(blue)[0] + 1.0);
+    let [x, y] = run.on_screen(run.entity("mobile-exit").unwrap()).unwrap();
+    run.input.apply(InputEvent::TouchStarted { id: 3, x, y });
+    step(&mut run);
+    run.input.apply(InputEvent::TouchEnded { id: 3 });
+    steps(&mut run, 4);
+    assert!(run.tagged("player").is_empty());
+    assert!(!run.world.is_active(run.entity("mobile-shoot").unwrap()));
+}
+
+#[test]
+fn mobile_can_sprint_with_a_second_thumb() {
+    use sindri_platform::InputEvent;
+    let mut run = solo_on_device(true);
+    let blue = player(&run, 1.0);
+    let start = run.position(blue)[0];
+    let [x, y] = run.on_screen(run.entity("mobile-sprint").unwrap()).unwrap();
+    run.input.apply(InputEvent::TouchStarted { id: 2, x, y });
+    step(&mut run);
+    run.input.apply(InputEvent::TouchStarted {
+        id: 1,
+        x: 150.0,
+        y: 550.0,
+    });
+    step(&mut run);
+    run.input.apply(InputEvent::TouchMoved {
+        id: 1,
+        x: 275.0,
+        y: 550.0,
+    });
+    steps(&mut run, 20);
+    assert!(run.position(blue)[0] > start + 3.55);
+}
+
+#[test]
+fn mobile_result_offers_a_rematch_or_the_menu() {
+    use sindri_platform::InputEvent;
+    for (x, rematch) in [(300.0, true), (980.0, false)] {
+        let mut run = solo_on_device(true);
+        for _ in 0..3 {
+            goal_line(&mut run, "ball", 15.5);
+            step(&mut run);
+        }
+        steps(&mut run, 50);
+        assert!(!run.world.is_active(run.entity("mobile-shoot").unwrap()));
+        run.input
+            .apply(InputEvent::TouchStarted { id: 1, x, y: 640.0 });
+        step(&mut run);
+        run.input.apply(InputEvent::TouchEnded { id: 1 });
+        steps(&mut run, 10);
+        assert_eq!(run.tagged("player").len(), if rematch { 2 } else { 0 });
+        assert_eq!(
+            run.world.is_active(run.entity("mobile-stick").unwrap()),
+            rematch
+        );
+    }
+}

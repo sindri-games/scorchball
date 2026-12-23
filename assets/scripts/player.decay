@@ -214,7 +214,11 @@ script Player {
                 x += Input.Keyboard.axis("A", "D") + Input.Keyboard.axis("ArrowLeft", "ArrowRight");
                 y += Input.Keyboard.axis("W", "S") + Input.Keyboard.axis("ArrowUp", "ArrowDown");
                 sprint = sprint || Input.Keyboard.is_down("ShiftLeft");
-                if Pointer.is_down("Left") {
+                if Mobile.enabled {
+                    x += Stick.x;
+                    y += Stick.y;
+                    sprint = sprint || Mobile.sprinting;
+                } else if Pointer.is_down("Left") {
                     x = Pointer.x - this.transform.position.x;
                     y = this.transform.position.y - 1.1 - Pointer.y;
                     sprint = Vec2(x, y).length > 3.0;
@@ -328,6 +332,10 @@ script Player {
         return true;
     }
 
+    fn pointer_shot() -> bool {
+        return !Mobile.enabled && Pointer.just_released("Left");
+    }
+
     fn try_kick(dt: number, phase: Phase) {
         if phase != Phase.Play || !this.burn_timer.done || this.ball.owner != this.slot {
             this.charge = 0.0;
@@ -345,7 +353,8 @@ script Player {
         } else {
             let holding = Gamepad.is_down(pad(), "right_bumper") || Gamepad.is_down(pad(), "south");
             let released = Gamepad.just_released(pad(), "right_bumper") || Gamepad.just_released(pad(), "south");
-            if holding || (Game.solo && (Input.Keyboard.is_down("Space") || Pointer.is_down("Left"))) {
+            let pointer_hold = !Mobile.enabled && Pointer.is_down("Left");
+            if holding || (Game.solo && (Input.Keyboard.is_down("Space") || pointer_hold || Mobile.shooting)) {
                 this.charge = min(1.0, this.charge + dt / charge_duration());
                 this.charge_fx -= dt;
                 if this.charge > 0.12 && this.charge_fx <= 0.0 {
@@ -354,7 +363,7 @@ script Player {
                 }
                 return;
             }
-            if !released && !(Game.solo && (Input.Keyboard.just_released("Space") || Pointer.just_released("Left"))) { return; }
+            if !released && !(Game.solo && (Input.Keyboard.just_released("Space") || pointer_shot() || Mobile.released)) { return; }
             shot_charge = this.charge;
             this.charge = 0.0;
             this.charge_fx = 0.0;
@@ -365,7 +374,7 @@ script Player {
             var goal = 14.9;
             if this.team == 2.0 { goal = -14.9; }
             aim = Vec2(goal - this.transform.position.x, 1.1 - this.transform.position.y + clamp(this.vy * 0.18, -1.55, 1.55));
-            if Game.solo && Pointer.just_released("Left") {
+            if Game.solo && pointer_shot() {
                 let point = Vec2(Pointer.x - this.transform.position.x, Pointer.y - this.transform.position.y + 1.1);
                 if point.length > 1.2 { aim = point; }
             }

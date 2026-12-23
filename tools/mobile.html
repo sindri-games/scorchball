@@ -1,0 +1,71 @@
+<style>
+  #turn-phone {
+    position: fixed; inset: 0; z-index: 40; display: grid; place-content: center;
+    justify-items: center; text-align: center; padding: 24px;
+    background: radial-gradient(ellipse at 15% 0%, #103d87, transparent 60%),
+                radial-gradient(ellipse at 95% 100%, #681539, transparent 55%), #090f2d;
+    color: white; font: 600 16px/1.5 system-ui;
+  }
+  #turn-phone[hidden] { display: none; }
+  #turn-phone svg { color: #56ebff; width: 104px; }
+  #turn-phone h1 { font: italic 900 clamp(24px, 8vw, 40px) system-ui; margin: 22px 0 4px; }
+  #turn-phone p { max-width: 24em; color: #cad6ff; margin: 0 0 24px; }
+  #turn-phone button { padding: 14px 24px; background: #ffb51f; border: 2px solid #ffdc73;
+    color: #0a1339; border-radius: 8px; font: 900 16px system-ui; }
+</style>
+<section hidden id="turn-phone" role="status">
+  <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="10" y="44" width="80" height="44" rx="9"/>
+    <path d="M80 60v12M28 65h12m-6-6v12m25-3h.1m8-6h.1"/>
+    <path stroke="#ffbf29" d="M25 30a29 29 0 0 1 53 0m-15-6 16 8 6-17"/>
+  </svg>
+  <h1>TURN YOUR DEVICE</h1>
+  <p>Scorchball plays in landscape. Turn sideways to play. If needed, turn off rotation lock.</p>
+  <button hidden>PLAY FULLSCREEN</button>
+</section>
+<script>
+(() => {
+  const touch = navigator.maxTouchPoints > 0;
+  const mobile = touch && (navigator.userAgentData?.mobile ||
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+  if (!mobile) return;
+
+  const base = document.querySelector("base");
+  base.href = new URL("mobile/", base.href).href;
+  const gate = document.querySelector("#turn-phone");
+  const fullscreen = gate.querySelector("button");
+  const portrait = matchMedia("(orientation: portrait)");
+  const canvas = document.querySelector("#sindri-canvas");
+  const lock = async () => {
+    try { await screen.orientation?.lock?.("landscape"); }
+    catch { /* iOS and embedded browsers use the rotation screen. */ }
+  };
+  if (document.fullscreenEnabled && screen.orientation?.lock) {
+    fullscreen.hidden = false;
+    fullscreen.onclick = async () => {
+      try { await document.documentElement.requestFullscreen(); await lock(); }
+      catch { fullscreen.hidden = true; }
+    };
+  }
+  canvas.addEventListener("pointerdown", lock, {once: true});
+
+  // The pinned host pauses whenever its loading cover exists. Reuse that
+  // visibility contract after the real loader has finished, including on
+  // rotation mid-match. Leave the actual loading and error screens alone.
+  const cover = document.createElement("div");
+  cover.id = "sindri-loading";
+  cover.style.display = "none";
+  function orient() {
+    gate.hidden = !portrait.matches;
+    canvas.inert = portrait.matches;
+    if (portrait.matches) document.body.append(cover);
+    else cover.remove();
+    document.dispatchEvent(new Event("visibilitychange"));
+  }
+  window.addEventListener("sindri:revealed", () => {
+    orient();
+    portrait.addEventListener("change", orient);
+  }, {once: true, capture: true});
+})();
+</script>
